@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امپراتوری بازار — نمونهٔ اولیه</title>
+<style>
+:root{--bg:#10141c;--panel:#1a2130;--panel2:#232c3f;--ink:#e8edf5;--mute:#8b97ad;--acc:#ffb300;--good:#43a047;--bad:#e53935;--line:#2f3a52}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;font-size:14px}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:bold}
+button.bad{background:#5a1f22;border-color:#8a2b2f}
+select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px}
+#app{display:flex;gap:10px;padding:10px;height:100%}
+#side{width:360px;flex:none;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#main{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card h3{margin:0 0 8px;font-size:15px}
+.pl{display:grid;grid-template-columns:14px 1fr auto;gap:4px 8px;align-items:center;padding:6px;border-radius:8px;margin-bottom:4px;background:var(--panel2);border:2px solid transparent}
+.pl.cur{border-color:var(--acc)}
+.pl.dead{opacity:.35;text-decoration:line-through}
+.dot{width:14px;height:14px;border-radius:50%}
+.pl small{color:var(--mute);grid-column:2/4}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opts button{flex:1 1 45%;text-align:right}
+.opts button b{display:block}
+.opts button span{font-size:11px;color:var(--mute)}
+#board{direction:ltr;display:grid;grid-template-columns:1.35fr repeat(7,1fr) 1.35fr;grid-template-rows:1.35fr repeat(7,1fr) 1.35fr;gap:2px;width:min(calc(100vh - 20px),100%);aspect-ratio:1;background:var(--line);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.tile{direction:rtl;background:#f4efe3;color:#222;position:relative;font-size:clamp(7px,1.05vmin,11px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px;text-align:center;cursor:pointer;overflow:hidden;line-height:1.2}
+.tile:hover{filter:brightness(1.07)}
+.tile .strip{width:100%;height:18%;flex:none;border-radius:2px;margin-bottom:1px}
+.tile .nm{font-weight:bold}
+.tile .pr{color:#555}
+.tile .bl{font-size:1.2em;letter-spacing:-2px}
+.tile.corner{background:#ffe9b0;justify-content:center;font-size:clamp(8px,1.25vmin,13px)}
+.tile.special{background:#e3ecf7}
+.tile .own{position:absolute;inset:0;border:3px solid transparent;pointer-events:none}
+.tokens{position:absolute;bottom:2px;left:2px;display:flex;flex-wrap:wrap;gap:1px;max-width:90%}
+.tok{width:clamp(9px,1.7vmin,16px);height:clamp(9px,1.7vmin,16px);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0008}
+.tile .ic{font-size:1.6em}
+#center{grid-column:2/9;grid-row:2/9;background:var(--panel);display:flex;flex-direction:column;padding:10px;gap:8px;direction:rtl;min-height:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{background:var(--panel2);border-radius:8px;padding:5px 7px}
+.stat i{font-style:normal;font-size:11px;color:var(--mute);display:block}
+.stat b{font-size:clamp(11px,1.6vmin,16px)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:bold;color:#fff}
+#chart{width:100%;height:22%;min-height:70px;background:var(--panel2);border-radius:8px}
+#news{background:#2b2410;border:1px solid #6b5a1f;border-radius:8px;padding:6px 8px;min-height:2.2em}
+#log{flex:1;overflow:auto;background:var(--panel2);border-radius:8px;padding:6px;font-size:12px;min-height:0}
+#log div{padding:2px 0;border-bottom:1px solid #ffffff0d}
+#log .good{color:#81c784}#log .bad{color:#ef9a9a}#log .macro{color:#ffd54f}
+.up{color:#81c784}.down{color:#ef9a9a}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:10px}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:680px;width:100%;max-height:90vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px;border-bottom:1px solid var(--line);text-align:right}
+.hint{color:var(--mute);font-size:12px;line-height:1.7}
+#setup .prow{display:flex;gap:6px;margin-bottom:6px}
+#setup .prow input{flex:1}
+@media (max-width:900px){#app{flex-direction:column;height:auto}#side{width:100%}#board{width:100%}}
+</style>
+</head>
+<body>
+<div id="app" style="display:none">
+ <aside id="side">
+  <div class="card"><h3>بازیکنان</h3><div id="players"></div></div>
+  <div class="card"><h3 id="turnTitle">نوبت</h3><div id="actions"></div></div>
+  <div class="card row"><button onclick="UI.help()">راهنما</button><button onclick="UI.newGame()">بازی تازه</button><label class="row" style="gap:4px">سرعت هوش مصنوعی <select id="speed"><option value="900">آرام</option><option value="450" selected>عادی</option><option value="120">سریع</option></select></label></div>
+ </aside>
+ <main id="main"><div id="board"></div></main>
+</div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+'use strict';
+/* ================= موتور اقتصادی (بدون DOM؛ در تست Node هم اجرا می‌شود) ================= */
+const ECON=(()=>{
+const rngFrom=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=Math.round;
+const GROUPS=[{n:'جنوب شهر',c:'#8d6e63'},{n:'بازار قدیم',c:'#29b6f6'},{n:'محلهٔ دانشگاه',c:'#ec407a'},{n:'مرکز شهر',c:'#fb8c00'},{n:'شهرک صنعتی',c:'#e53935'},{n:'شهرک غرب',c:'#fdd835'},{n:'برج‌های تجاری',c:'#43a047'},{n:'شمال شهر',c:'#3949ab'}];
+const T=(type,name,o={})=>({type,name,...o});
+const BOARD=[
+ T('start','شروع / حقوق'),T('land','کوچه نخل',{g:0,base:60}),T('news','خبر اقتصادی'),T('land','بازارچهٔ محلی',{g:0,base:70}),
+ T('tax','مالیات بر درآمد'),T('station','ترمینال جنوب',{base:200}),T('land','سرای فرش',{g:1,base:100}),T('land','تیمچهٔ طلا',{g:1,base:120}),
+ T('bank','بانک'),T('land','خوابگاه',{g:2,base:140}),T('utility','نیروگاه برق',{base:150}),T('land','کافه کتاب',{g:2,base:160}),
+ T('news','خبر اقتصادی'),T('land','میدان شهر',{g:3,base:180}),T('land','پاساژ مرکزی',{g:3,base:200}),T('station','ایستگاه مرکزی',{base:200}),
+ T('exchange','بورس'),T('land','کارخانهٔ فولاد',{g:4,base:220}),T('news','خبر اقتصادی'),T('land','پارک فناوری',{g:4,base:240}),
+ T('utility','تصفیه‌خانهٔ آب',{base:150}),T('land','بلوار غرب',{g:5,base:260}),T('land','مجتمع غرب',{g:5,base:280}),T('station','فرودگاه',{base:200}),
+ T('audit','حسابرسی مالیاتی'),T('land','برج تجارت',{g:6,base:300}),T('land','مرکز مالی',{g:6,base:320}),T('news','خبر اقتصادی'),
+ T('land','ولنجک',{g:7,base:350}),T('tax','مالیات کالای لوکس'),T('land','کاخ‌های شمال',{g:7,base:400}),T('news','خبر اقتصادی'),
+];
+const N=BOARD.length;
+const BTYPES={res:{n:'مسکونی',ic:'🏠',d:'اجارهٔ سنگین هنگام توقف رقیب؛ بدون درآمد روزانه'},com:{n:'تجاری',ic:'🏪',d:'درآمد روزانه وابسته به تقاضا و بیکاری + اجارهٔ متوسط'},ind:{n:'صنعتی',ic:'🏭',d:'درآمد روزانهٔ بالا و حساس به چرخهٔ اقتصاد؛ بیکاری را کم می‌کند؛ ۱۵٪ مالیات آلودگی'}};
+const PHASES=[
+ {n:'رونق',dem:1.3,ind:1.35,gap:1,ret:0.012,u:4,c:'#2e7d32'},
+ {n:'ثبات',dem:1,ind:1,gap:0,ret:0.002,u:7,c:'#1565c0'},
+ {n:'رکود',dem:0.75,ind:0.7,gap:-1,ret:-0.008,u:11,c:'#ef6c00'},
+ {n:'بحران',dem:0.5,ind:0.45,gap:-1.5,ret:-0.022,u:17,c:'#c62828'}];
+const LIFE=[{n:'ساده',cost:0.7,credit:0.8},{n:'متوسط',cost:1,credit:1},{n:'لوکس',cost:2.2,credit:1.3}];
+const BASE_LIVING=34,SALARY=200,START_CASH=1500,MAX_LEVEL=3;
+const STOCKS=[
+ {id:'oil',name:'نفت پارس',price:50,beta:0.5,hedge:1.5,vol:0.025,div:0.004},
+ {id:'tech',name:'فناوری نوین',price:40,beta:1.8,hedge:-0.5,vol:0.04,div:0.001},
+ {id:'build',name:'ساختمان البرز',price:30,beta:1.3,hedge:0.6,vol:0.03,div:0.003},
+ {id:'food',name:'صنایع غذایی',price:25,beta:0.3,hedge:0.8,vol:0.012,div:0.005}];
+
+function newGame({players,days=40,seed=(Date.now()%1e9)}){
+ const g={seed,rng:rngFrom(seed),day:1,maxDays:days,cur:0,phase:'move',over:false,ranking:null,
+  tiles:BOARD.map(t=>({...t,owner:null,btype:null,level:0})),
+  macro:{cpi:1,inf:0.008,rate:0.01,cycle:1,u:7,housing:1,wage:1,shock:0,M:0,strike:0,history:[]},
+  players:players.map((p,i)=>({id:i,name:p.name,color:p.color,ai:!!p.ai,cash:START_CASH,pos:0,debt:0,deposit:0,life:1,stocks:{},bankrupt:false,dayIncome:0,discountDays:0,freeTrade:false,company:null,lastDelta:0,stats:{rentPaid:0,rentGot:0,taxes:0,interest:0}})),
+  stocks:STOCKS.map(s=>({...s,prev:s.price,owner:null})),
+  log:[],card:null,pendingBuy:null,taxi:null,lastDice:7};
+ g.macro.M=money(g);record(g);
+ log(g,'بازی آغاز شد. هر دور = یک روز اقتصادی. موفق باشید!','macro');
+ return g;
+}
+const active=g=>g.players.filter(p=>!p.bankrupt);
+function money(g){return active(g).reduce((s,p)=>s+Math.max(0,p.cash)+p.deposit,0);}
+function log(g,msg,cls=''){g.log.unshift({day:g.day,msg,cls});if(g.log.length>250)g.log.pop();}
+function record(g){const m=g.macro;m.history.push({day:g.day,cpi:m.cpi,inf:m.inf,rate:m.rate,u:m.u,cycle:m.cycle});}
+const die=g=>1+Math.floor(g.rng()*6);
+const isProp=t=>t.type==='land'||t.type==='station'||t.type==='utility';
+
+function landValue(g,i){const t=g.tiles[i];return R(t.base*g.macro.cpi*(t.type==='land'?g.macro.housing:1));}
+function levelCost(g,i){return R(g.tiles[i].base*0.5*g.macro.cpi);}
+function buildingValue(g,i){return levelCost(g,i)*g.tiles[i].level;}
+function ownsGroup(g,pid,grp){return g.tiles.every(t=>t.type!=='land'||t.g!==grp||t.owner===pid);}
+function countType(g,pid,type){return g.tiles.filter(t=>t.type===type&&t.owner===pid).length;}
+function rent(g,i,dice=7){
+ const t=g.tiles[i],cpi=g.macro.cpi;if(t.owner===null)return 0;
+ if(t.type==='station')return R(25*2**(countType(g,t.owner,'station')-1)*cpi);
+ if(t.type==='utility')return R(dice*(countType(g,t.owner,'utility')>1?10:4)*cpi);
+ let r;
+ if(!t.level)r=t.base*0.08*(ownsGroup(g,t.owner,t.g)?2:1);
+ else if(t.btype==='res')r=t.base*[0,0.5,1.3,2.6][t.level];
+ else if(t.btype==="com")r=t.base*0.3*t.level;
+ else r=t.base*0.1*t.level;
+ return R(r*cpi);
+}
+function dailyBiz(g,i){
+ const t=g.tiles[i],m=g.macro,ph=PHASES[m.cycle];
+ if(t.type==='utility')return R(10*(1+0.5*(m.cpi-1)));// قیمت تنظیمی: فقط نیمی از تورم جبران می‌شود
+ if(t.type!=='land'||!t.level)return 0;
+ if(t.btype==='com')return R(t.base*0.035*t.level*ph.dem*clamp(1-(m.u-7)/100,0.6,1.1)*m.cpi);
+ if(t.btype==='ind')return m.strike>0?0:R(t.base*0.06*t.level*ph.ind*m.cpi*0.85);
+ return 0;
+}
+const owned=(g,pid)=>g.tiles.map((t,i)=>i).filter(i=>g.tiles[i].owner===pid);
+function propertyValue(g,pid){return owned(g,pid).reduce((s,i)=>s+landValue(g,i)+buildingValue(g,i),0);}
+function stockById(g,id){return g.stocks.find(s=>s.id===id);}
+function stockValue(g,p){return Object.entries(p.stocks).reduce((s,[id,n])=>{const st=stockById(g,id);return s+(st?st.price*n:0);},0);}
+function netWorth(g,p){return R(p.cash+p.deposit+propertyValue(g,p.id)+stockValue(g,p)-p.debt);}
+function realWorth(g,p){return R(netWorth(g,p)/g.macro.cpi);}
+function assets(g,p){return Math.max(0,p.cash)+p.deposit+propertyValue(g,p.id)+stockValue(g,p);}
+function leverage(g,p){const a=assets(g,p);return a>0?p.debt/a:9;}
+function spread(g,p){return Math.max(0.001,0.004+(leverage(g,p)>0.5?0.004:0)-(p.discountDays>0?0.003:0));}
+function loanRate(g,p){return g.macro.rate+spread(g,p);}
+function creditLimit(g,p){
+ const base=(propertyValue(g,p.id)*0.6+Math.max(0,p.cash)*0.5+p.deposit*0.9+stockValue(g,p)*0.5+SALARY*g.macro.wage*2)*LIFE[p.life].credit;
+ return Math.max(0,R(base-p.debt));
+}
+function totalLevels(g,pid){return g.tiles.reduce((s,t)=>s+(t.owner===pid?t.level:0),0);}
+function bizIncome(g,pid){return owned(g,pid).reduce((s,i)=>s+dailyBiz(g,i),0);}
+function livingCost(g,p){return R(BASE_LIVING*g.macro.cpi*LIFE[p.life].cost);}
+function maintenance(g,p){return R(owned(g,p.id).reduce((s,i)=>s+buildingValue(g,i),0)*0.008);}
+function propertyTax(g,p){return R(propertyValue(g,p.id)*0.0015);}
+function incomeTax(g,amount){
+ const c=g.macro.cpi,a=Math.max(0,amount);
+ const b1=50*c,b2=150*c;
+ return R(Math.min(a,b1)*0.05+clamp(a-b1,0,b2-b1)*0.15+Math.max(0,a-b2)*0.25);
+}
+function dailyCosts(g,p){
+ return {living:livingCost(g,p),maint:maintenance(g,p),ptax:propertyTax(g,p),interest:R(p.debt*loanRate(g,p))};
+}
+
+/* ---------- پرداخت، نقد کردن دارایی و ورشکستگی ---------- */
+function raise(g,p,need){
+ const steps=[];
+ const take=v=>{need-=v;};
+ if(need>0&&p.deposit>0){const v=Math.min(p.deposit,need);p.deposit-=v;p.cash+=v;take(v);steps.push('برداشت سپرده');}
+ if(need>0)for(const [id,n] of Object.entries(p.stocks)){
+  if(need<=0)break;const s=stockById(g,id);if(!s||!n)continue;
+  let sell=n;if(s.owner===p.id)sell=Math.max(0,n-51);
+  sell=Math.min(sell,Math.ceil(need/Math.max(0.01,s.price*0.97)));if(!sell||s.price<=0)continue;
+  const v=R(sell*s.price*0.97);p.stocks[id]-=sell;if(s.owner!==null)s.treasury+=sell;p.cash+=v;take(v);steps.push('فروش سهام '+s.name);
+ }
+ if(need>0){const lim=creditLimit(g,p);if(lim>0){const v=Math.min(lim,need);p.debt+=v;p.cash+=v;take(v);steps.push('وام اضطراری');}}
+ if(need>0){
+  const lv=owned(g,p.id).filter(i=>g.tiles[i].level>0).sort((a,b)=>g.tiles[a].base-g.tiles[b].base);
+  for(const i of lv){while(need>0&&g.tiles[i].level>0){const v=R(levelCost(g,i)*0.5);g.tiles[i].level--;if(!g.tiles[i].level)g.tiles[i].btype=null;p.cash+=v;take(v);steps.push('فروش ساختمان '+g.tiles[i].name);}}
+ }
+ if(need>0){
+  const ls=owned(g,p.id).sort((a,b)=>landValue(g,a)-landValue(g,b));
+  for(const i of ls){if(need<=0)break;const v=R(landValue(g,i)*0.6);g.tiles[i].owner=null;p.cash+=v;take(v);steps.push('فروش زمین '+g.tiles[i].name+' به بانک');}
+ }
+ if(steps.length)log(g,`${p.name} برای تأمین بدهی: ${[...new Set(steps)].join('، ')}`,'bad');
+ return need<=0;
+}
+function pay(g,p,amt,to,reason){
+ amt=Math.max(0,R(amt));if(!amt||p.bankrupt)return true;
+ if(p.cash<amt)raise(g,p,amt-p.cash);
+ if(p.cash>=amt){p.cash-=amt;if(to)to.cash+=amt;return true;}
+ const got=Math.max(0,p.cash);if(to)to.cash+=got;p.cash=0;
+ bankrupt(g,p,reason,amt-got);return false;
+}
+function bankrupt(g,p,reason,short){
+ p.bankrupt=true;
+ for(const t of g.tiles)if(t.owner===p.id){t.owner=null;t.level=0;t.btype=null;}
+ if(p.debt>0)log(g,`بانک ${fmt(p.debt)} از وام ${p.name} را سوخت کرد.`,'macro');
+ p.debt=0;p.deposit=0;p.cash=0;
+ if(p.company){const s=stockById(g,p.company);s.price=0;s.delisted=true;log(g,`سهام «${s.name}» از بورس حذف شد؛ سهامداران همه چیز را از دست دادند.`,'bad');}
+ log(g,`💀 ${p.name} ورشکسته شد (${reason}، کسری ${fmt(short)}).`,'bad');
+ if(active(g).length<=1)finish(g);
+}
+const fmt=v=>R(v).toLocaleString('fa-IR');
+
+/* ---------- حرکت ---------- */
+function transportOptions(g,p){
+ const c=g.macro.cpi,nw=netWorth(g,p),t=g.tiles[p.pos],st=countType(g,p.id,'station');
+ const o=[];
+ o.push({id:'walk',n:'پیاده',d:'۱ تاس — رایگان',cost:0,ok:true});
+ const busCost=st?0:R(10*c);
+ o.push({id:'bus',n:'اتوبوس',d:st?'۲ تاس — رایگان (مالک ایستگاه)':'۲ تاس',cost:busCost,ok:p.cash>=busCost,why:'پول نقد کافی نیست'});
+ const taxiCost=R(45*c),taxiNeed=R(600*c);
+ o.push({id:'taxi',n:'تاکسی',d:'۲ تاس؛ یکی از تاس‌ها یا جمع را انتخاب کن',cost:taxiCost,ok:nw>=taxiNeed&&p.cash>=taxiCost,why:`ثروت خالص حداقل ${fmt(taxiNeed)}`});
+ const heliCost=Math.max(R(150*c),R(nw*0.03)),heliNeed=R(2500*c);
+ o.push({id:'heli',n:'هلیکوپتر',d:'دقیقاً ۱ تا ۱۲ خانه به انتخاب خودت',cost:heliCost,ok:nw>=heliNeed&&p.cash>=heliCost,why:`ثروت خالص حداقل ${fmt(heliNeed)}`});
+ const metroCost=R(20*c);
+ o.push({id:'metro',n:'مترو',d:'از این ایستگاه به هر ایستگاه دیگر',cost:metroCost,ok:t.type==='station'&&p.cash>=metroCost,why:'فقط وقتی روی ایستگاه ایستاده‌ای'});
+ return o;
+}
+function stations(){return BOARD.map((t,i)=>i).filter(i=>BOARD[i].type==='station');}
+function moveBy(g,p,steps){
+ const path=[];
+ for(let k=0;k<steps;k++){p.pos=(p.pos+1)%N;path.push(p.pos);if(p.pos===0){const s=R(SALARY*g.macro.wage);p.cash+=s;p.dayIncome+=s;log(g,`${p.name} از شروع گذشت و ${fmt(s)} حقوق گرفت.`,'good');}}
+ return path;
+}
+/* شروع حرکت: هزینهٔ وسیله کسر می‌شود. برای تاکسی، انتخاب بعداً با finishTaxi انجام می‌شود. */
+function startMove(g,p,mode,arg){
+ const opt=transportOptions(g,p).find(o=>o.id===mode);
+ if(!opt||!opt.ok||g.phase!=='move')return {err:'این وسیله در دسترس نیست'};
+ if(opt.cost&&!pay(g,p,opt.cost,null,'هزینهٔ حمل‌ونقل'))return {err:'ورشکسته'};
+ g.phase='moving';
+ if(mode==='walk'){const d=die(g);return arrive(g,p,d,[d],`پیاده: ${d}`);}
+ if(mode==='bus'){const d=[die(g),die(g)];return arrive(g,p,d[0]+d[1],d,`اتوبوس: ${d[0]}+${d[1]}`);}
+ if(mode==='taxi'){const d=[die(g),die(g)];g.taxi=d;g.phase='taxi';return {taxi:[d[0],d[1],d[0]+d[1]],dice:d};}
+ if(mode==='heli'){const s=clamp(arg|0,1,12);return arrive(g,p,s,[s],`هلیکوپتر: ${s} خانه`);}
+ if(mode==='metro'){
+  const dest=stations().includes(arg)&&arg!==p.pos?arg:stations().find(i=>i!==p.pos);
+  const steps=(dest-p.pos+N)%N;return arrive(g,p,steps,[7],`مترو به ${BOARD[dest].name}`);
+ }
+}
+function finishTaxi(g,p,steps){
+ if(g.phase!=='taxi'||!g.taxi)return {err:'تاکسی فعال نیست'};
+ const d=g.taxi,ok=[d[0],d[1],d[0]+d[1]];if(!ok.includes(steps))steps=ok[2];
+ g.taxi=null;return arrive(g,p,steps,d,`تاکسی: ${steps} خانه`);
+}
+function arrive(g,p,steps,dice,label){
+ const from=p.pos;const path=moveBy(g,p,steps);g.lastDice=dice.length>1?dice[0]+dice[1]:dice[0]*2;
+ log(g,`${p.name} ${label} → ${g.tiles[p.pos].name}`);
+ g.phase='act';const ev=p.bankrupt?{k:'dead'}:resolve(g,p);
+ return {from,path,ev};
+}
+function resolve(g,p){
+ const t=g.tiles[p.pos],c=g.macro.cpi;g.card=null;
+ if(isProp(t)){
+  if(t.owner===null){g.pendingBuy=p.pos;return {k:'buy',price:landValue(g,p.pos)};}
+  if(t.owner===p.id)return {k:'own'};
+  const o=g.players[t.owner],r=rent(g,p.pos,g.lastDice);
+  const paid=Math.min(r,Math.max(0,p.cash)+p.deposit+assets(g,p));
+  pay(g,p,r,o,'اجاره به '+o.name);o.dayIncome+=paid;o.stats.rentGot+=paid;p.stats.rentPaid+=paid;
+  log(g,`${p.name} ${fmt(r)} اجاره به ${o.name} پرداخت.`,'bad');return {k:'rent',amt:r,to:o.id};
+ }
+ if(t.type==='tax'){
+  const amt=p.pos===4?Math.min(R(netWorth(g,p)*0.08),R(200*c)):R(60*c*LIFE[p.life].cost);
+  pay(g,p,amt,null,t.name);p.stats.taxes+=amt;log(g,`${p.name} ${fmt(amt)} ${t.name} پرداخت.`,'bad');return {k:'tax',amt};
+ }
+ if(t.type==='audit'){
+  if(g.rng()<0.5){const amt=Math.max(R(30*c),R(netWorth(g,p)*0.03*(p.life===2?1.5:1)));pay(g,p,amt,null,'جریمهٔ حسابرسی');p.stats.taxes+=amt;log(g,`حسابرسی: ${p.name} ${fmt(amt)} جریمه شد.`,'bad');return {k:'tax',amt};}
+  log(g,`حسابرسی: حساب‌های ${p.name} سالم بود.`,'good');return {k:'none'};
+ }
+ if(t.type==='bank'){p.discountDays=3;log(g,`${p.name} در بانک: ۳ روز ۰٫۳٪ تخفیف بهرهٔ وام.`,'good');return {k:'bank'};}
+ if(t.type==='exchange'){p.freeTrade=true;log(g,`${p.name} در تالار بورس: معاملهٔ این نوبت بدون کارمزد.`,'good');return {k:'exchange'};}
+ if(t.type==='news'){const cd=drawCard(g,p);return {k:'card',card:cd};}
+ return {k:'none'};
+}
+/* ---------- کارت‌های خبر ---------- */
+const CARDS=[
+ {t:'یارانهٔ نقدی دولت',macro:1,f:(g)=>{const v=R(60*g.macro.cpi);active(g).forEach(q=>q.cash+=v);g.macro.shock+=0.003;return `همه ${fmt(v)} گرفتند؛ نقدینگی و فشار تورمی بالا رفت.`;}},
+ {t:'تحریم و جهش ارز',macro:1,f:(g)=>{g.macro.shock+=0.015;g.macro.cycle=Math.min(3,g.macro.cycle+1);stockById(g,'oil').price*=0.9;return 'تورم جهش کرد و اقتصاد یک پله افت کرد.';}},
+ {t:'کشف میدان گازی',macro:1,f:(g)=>{g.macro.cycle=Math.max(0,g.macro.cycle-1);stockById(g,'oil').price*=1.15;return 'اقتصاد یک پله رشد کرد؛ سهام نفت ۱۵٪ بالا رفت.';}},
+ {t:'افزایش ناگهانی نرخ بهره',macro:1,f:(g)=>{g.macro.rate+=0.006;return 'بانک مرکزی برای مهار تورم نرخ بهره را ۰٫۶٪ بالا برد.';}},
+ {t:'حباب مسکن',macro:1,f:(g)=>{g.macro.housing*=1.12;return 'قیمت زمین‌ها ۱۲٪ بالا رفت.';}},
+ {t:'ترکیدن حباب مسکن',macro:1,f:(g)=>{g.macro.housing*=0.85;stockById(g,'build').price*=0.85;return 'قیمت زمین و سهام ساختمانی ۱۵٪ سقوط کرد.';}},
+ {t:'اعتصاب کارگران صنعتی',macro:1,f:(g)=>{g.macro.strike=1;return 'کارخانه‌ها فردا درآمدی ندارند.';}},
+ {t:'چاپ پول برای کسری بودجه',macro:1,f:(g)=>{const v=R(40*g.macro.cpi);active(g).forEach(q=>q.cash+=v);g.macro.shock+=0.01;return `همه ${fmt(v)} گرفتند، اما تورم آینده بالا رفت.`;}},
+ {t:'ارث',f:(g,p)=>{const v=R(150*g.macro.cpi);p.cash+=v;return `${p.name} ${fmt(v)} ارث برد.`;}},
+ {t:'تعمیرات اساسی',f:(g,p)=>{const v=R(30*g.macro.cpi*Math.max(1,totalLevels(g,p.id)));pay(g,p,v,null,'تعمیرات');return `${p.name} ${fmt(v)} برای تعمیر ساختمان‌ها پرداخت.`;}},
+ {t:'جریمهٔ رانندگی',f:(g,p)=>{const v=R(40*g.macro.cpi);pay(g,p,v,null,'جریمه');return `${p.name} ${fmt(v)} جریمه شد.`;}},
+ {t:'سود ویژهٔ سهام',f:(g,p)=>{const v=R(stockValue(g,p)*0.03);p.cash+=v;return `${p.name} ${fmt(v)} سود ویژه از سهامش گرفت.`;}},
+ {t:'بیمهٔ درمان',f:(g,p)=>{const v=R(Math.max(0,p.cash)*0.05);pay(g,p,v,null,'بیمه');return `${p.name} ${fmt(v)} حق بیمه پرداخت.`;}},
+ {t:'جایزهٔ کارآفرینی',f:(g,p)=>{const big=p.company||totalLevels(g,p.id)>=2;const v=R((big?100:30)*g.macro.cpi);p.cash+=v;return `${p.name} ${fmt(v)} جایزه گرفت.`;}},
+];
+function applyCard(g,cd,p){const txt=cd.f(g,p);g.card={t:cd.t,txt};log(g,`📰 ${cd.t}: ${txt}`,cd.macro?'macro':'');return g.card;}
+function drawCard(g,p){return applyCard(g,CARDS[Math.floor(g.rng()*CARDS.length)],p);}
+
+/* ---------- خرید، ساخت، فروش ---------- */
+function canBuy(g,p){return g.pendingBuy===p.pos&&g.tiles[p.pos].owner===null&&p.cash>=landValue(g,p.pos);}
+function buy(g,p){
+ if(g.pendingBuy!==p.pos||g.tiles[p.pos].owner!==null)return 'چیزی برای خرید نیست';
+ const v=landValue(g,p.pos);if(p.cash<v)return 'پول نقد کافی نیست (می‌توانی از بانک وام بگیری)';
+ p.cash-=v;g.tiles[p.pos].owner=p.id;g.pendingBuy=null;log(g,`${p.name} «${g.tiles[p.pos].name}» را ${fmt(v)} خرید.`,'good');return null;
+}
+function buildCheck(g,p,i,btype){
+ const t=g.tiles[i];
+ if(t.owner!==p.id)return 'مالک این ملک نیستی';
+ if(t.type!=='land')return 'روی این خانه نمی‌توان ساخت';
+ if(t.level>=MAX_LEVEL)return 'حداکثر طبقه';
+ if(t.level>=1&&!ownsGroup(g,p.id,t.g))return 'برای طبقهٔ دوم و سوم باید کل محله مال تو باشد';
+ if(!t.level&&!BTYPES[btype])return 'نوع کاربری را انتخاب کن';
+ if(p.cash<levelCost(g,i))return 'پول نقد کافی نیست';
+ return null;
+}
+function build(g,p,i,btype){
+ const e=buildCheck(g,p,i,btype);if(e)return e;const t=g.tiles[i],v=levelCost(g,i);
+ p.cash-=v;if(!t.level)t.btype=btype;t.level++;log(g,`${p.name} در «${t.name}» ${BTYPES[t.btype].n} سطح ${t.level} ساخت (${fmt(v)}).`,'good');return null;
+}
+function sellBuilding(g,p,i){const t=g.tiles[i];if(t.owner!==p.id||!t.level)return 'ساختمانی نیست';const v=R(levelCost(g,i)*0.5);t.level--;if(!t.level)t.btype=null;p.cash+=v;log(g,`${p.name} یک طبقه از «${t.name}» را ${fmt(v)} فروخت.`);return null;}
+function sellLand(g,p,i){const t=g.tiles[i];if(t.owner!==p.id)return 'مالک نیستی';if(t.level)return 'اول ساختمان‌ها را بفروش';const v=R(landValue(g,i)*0.7);t.owner=null;p.cash+=v;log(g,`${p.name} «${t.name}» را ${fmt(v)} به بانک فروخت.`);return null;}
+
+/* ---------- بانک ---------- */
+function borrow(g,p,amt){amt=R(amt);if(amt<=0)return 'مبلغ نامعتبر';if(amt>creditLimit(g,p))return 'بیش از سقف اعتبار';p.debt+=amt;p.cash+=amt;log(g,`${p.name} ${fmt(amt)} وام گرفت (بهرهٔ روزانه ${(loanRate(g,p)*100).toFixed(2)}٪).`);return null;}
+function repay(g,p,amt){amt=Math.min(R(amt),p.debt,Math.max(0,p.cash));if(amt<=0)return 'مبلغ نامعتبر';p.debt-=amt;p.cash-=amt;log(g,`${p.name} ${fmt(amt)} از وامش را پس داد.`);return null;}
+function depositMoney(g,p,amt){amt=Math.min(R(amt),Math.max(0,p.cash));if(amt<=0)return 'مبلغ نامعتبر';p.cash-=amt;p.deposit+=amt;return null;}
+function withdraw(g,p,amt){amt=Math.min(R(amt),p.deposit);if(amt<=0)return 'مبلغ نامعتبر';p.deposit-=amt;p.cash+=amt;return null;}
+
+/* ---------- بورس و شرکت ---------- */
+const fee=p=>p.freeTrade?0:0.01;
+function buyStock(g,p,id,n){
+ const s=stockById(g,id);n=n|0;if(!s||s.delisted||n<=0)return 'سهم نامعتبر';
+ if(s.owner!==null&&n>s.treasury)return 'سهم کافی در بازار نیست';
+ const cost=R(s.price*n*(1+fee(p)));if(p.cash<cost)return 'پول نقد کافی نیست';
+ p.cash-=cost;p.stocks[id]=(p.stocks[id]||0)+n;if(s.owner!==null)s.treasury-=n;return null;
+}
+function sellStock(g,p,id,n){
+ const s=stockById(g,id);n=n|0;const have=p.stocks[id]||0;if(!s||n<=0||n>have)return 'سهم کافی نداری';
+ if(s.owner===p.id&&have-n<51)return 'مؤسس باید دست‌کم ۵۱٪ سهام را نگه دارد';
+ p.cash+=R(s.price*n*(1-fee(p)));p.stocks[id]=have-n;if(s.owner!==null)s.treasury+=n;return null;
+}
+function companyPrice(g,pid){
+ const p=g.players[pid];if(p.bankrupt)return 0;
+ const v=propertyValue(g,pid)+bizIncome(g,pid)*15;
+ return Math.max(1,Math.round(v/100*(0.8+0.2*PHASES[g.macro.cycle].dem)*10)/10);
+}
+function companyCheck(g,p){if(p.company)return 'قبلاً شرکت ثبت کرده‌ای';if(totalLevels(g,p.id)<2)return 'دست‌کم ۲ طبقه ساختمان لازم است';if(p.cash<R(100*g.macro.cpi))return 'هزینهٔ ثبت را نداری';return null;}
+function foundCompany(g,p){
+ const e=companyCheck(g,p);if(e)return e;p.cash-=R(100*g.macro.cpi);
+ const id='co'+p.id,price=companyPrice(g,p.id);
+ g.stocks.push({id,name:'شرکت '+p.name,price,prev:price,owner:p.id,treasury:0,beta:0,hedge:0,vol:0,div:0});
+ p.company=id;p.stocks[id]=100;log(g,`🏛 ${p.name} شرکت سهامی ثبت کرد (هر سهم ${price}). حالا می‌تواند تا ۴۹٪ سهام را برای جذب سرمایه بفروشد.`,'macro');return null;
+}
+
+/* ---------- پایان نوبت و پایان روز ---------- */
+function endTurn(g){
+ const p=g.players[g.cur];p.freeTrade=false;g.pendingBuy=null;g.taxi=null;g.card=null;
+ if(g.over)return;
+ let i=g.cur;
+ do{i++;if(i>=g.players.length){i=0;endOfDay(g);if(g.over)return;}}while(g.players[i].bankrupt);
+ g.cur=i;g.phase='move';
+}
+function endOfDay(g){
+ const m=g.macro;
+ for(const p of active(g)){
+  const start=netWorth(g,p);
+  const biz=bizIncome(g,p.id);p.cash+=biz;p.dayIncome+=biz;
+  for(const [id,n] of Object.entries(p.stocks)){const s=stockById(g,id);if(s&&n&&s.owner===null)p.cash+=R(n*s.price*s.div*0.9);}
+  if(p.company){const s=stockById(g,p.company),out=100-(p.stocks[p.company]||0);
+   if(out>0&&biz>0){const pool=R(biz*0.4*out/100);for(const q of active(g)){const n=q.id===p.id?0:(q.stocks[p.company]||0);if(n){const v=R(pool*n/out);pay(g,p,v,q,'سود سهام');}}}}
+  p.deposit+=R(p.deposit*m.rate*0.7);
+  const c=dailyCosts(g,p),it=incomeTax(g,p.dayIncome);
+  p.stats.interest+=c.interest;p.stats.taxes+=it+c.ptax;
+  pay(g,p,c.living,null,'هزینهٔ زندگی')&&pay(g,p,c.maint,null,'نگهداری')&&pay(g,p,c.ptax,null,'مالیات املاک')&&pay(g,p,it,null,'مالیات بر درآمد')&&pay(g,p,c.interest,null,'بهرهٔ وام');
+  p.dayIncome=0;p.discountDays=Math.max(0,p.discountDays-1);
+  p.lastDelta=p.bankrupt?0:netWorth(g,p)-start;
+  if(g.over)return;
+ }
+ macroUpdate(g);
+ g.day++;
+ if(g.day>g.maxDays)finish(g);
+}
+function macroUpdate(g){
+ const m=g.macro,ph=PHASES[m.cycle],rng=g.rng;
+ const M=money(g),mg=clamp(m.M?M/m.M-1:0,-0.04,0.06);m.M=M;
+ const core=0.006+0.1*mg+0.0035*ph.gap-0.45*(m.rate-0.01)+m.shock+(rng()-0.5)*0.003;
+ const prevInf=m.inf;m.inf=clamp(0.5*m.inf+0.5*core,-0.006,0.06);m.shock*=0.55;
+ m.cpi*=1+m.inf;
+ m.wage*=1+0.7*Math.max(m.inf,0)+(m.cycle===0?0.002:0)-(m.cycle===3?0.002:0);
+ const prevRate=m.rate,target=clamp(0.006+1.4*(m.inf-0.006)+0.002*ph.gap,0.003,0.06);
+ m.rate=clamp(m.rate+(target-m.rate)*0.3,0.003,0.06);
+ m.housing=clamp(m.housing*(1+0.003*ph.gap-0.5*(m.rate-0.01)+(rng()-0.5)*0.006),0.4,3);
+ const pDown=(m.cycle===0?0.1:0.05)+Math.max(0,m.rate-0.012)*12+(m.inf>0.02?0.05:0);
+ const pUp=(m.cycle===3?0.18:0.07)+Math.max(0,0.01-m.rate)*15;
+ const r=rng();
+ if(r<pDown&&m.cycle<3){m.cycle++;log(g,`📉 اقتصاد وارد «${PHASES[m.cycle].n}» شد.`,'macro');}
+ else if(r>1-pUp&&m.cycle>0){m.cycle--;log(g,`📈 اقتصاد وارد «${PHASES[m.cycle].n}» شد.`,'macro');}
+ const ind=g.tiles.reduce((s,t)=>s+(t.owner!==null&&t.btype==='ind'?t.level:0),0);
+ m.u=clamp(m.u+(clamp(PHASES[m.cycle].u-0.5*ind,2,30)-m.u)*0.35,2,30);
+ const nph=PHASES[m.cycle];
+ for(const s of g.stocks){
+  s.prev=s.price;if(s.delisted)continue;
+  if(s.owner!==null){s.price=companyPrice(g,s.owner);continue;}
+  const ret=0.001+s.beta*nph.ret+s.hedge*(m.inf-0.006)-s.beta*(m.rate-prevRate)*8+(rng()-0.5)*2*s.vol;
+  s.price=Math.max(1,Math.round(s.price*(1+ret)*100)/100);
+ }
+ if(m.strike>0)m.strike--;
+ if(Math.abs(m.inf-prevInf)>0.004)log(g,`تورم روزانه ${(prevInf*100).toFixed(2)}٪ → ${(m.inf*100).toFixed(2)}٪`,'macro');
+ if(rng()<0.12){const mc=CARDS.filter(c=>c.macro);applyCard(g,mc[Math.floor(rng()*mc.length)],null);}
+ record(g);
+}
+function finish(g){
+ if(g.over)return;g.over=true;g.phase='over';
+ g.ranking=g.players.map(p=>({id:p.id,name:p.name,nw:p.bankrupt?0:netWorth(g,p),real:p.bankrupt?0:realWorth(g,p),bankrupt:p.bankrupt})).sort((a,b)=>b.nw-a.nw);
+ log(g,`🏆 پایان بازی! برنده: ${g.ranking[0].name}`,'macro');
+}
+
+/* ---------- هوش مصنوعی ساده ---------- */
+function reserve(g,p){const c=dailyCosts(g,p);return R((c.living+c.maint+c.ptax+c.interest+60*g.macro.cpi)*4);}
+function tileScore(g,p,i){
+ const t=g.tiles[i];
+ if(isProp(t)){if(t.owner===null)return landValue(g,i)<=p.cash-reserve(g,p)?40+t.base/10:5;if(t.owner===p.id)return 3;return -rent(g,i,g.lastDice)/g.macro.cpi;}
+ if(t.type==='tax'||t.type==='audit')return -25;
+ if(t.type==='bank')return p.debt>0?12:4;
+ if(t.type==='start')return 8;
+ return 0;
+}
+function aiTurn(g,p){
+ const res=[];const ops=transportOptions(g,p).filter(o=>o.ok);const c=g.macro.cpi;
+ const cand=[];const has=id=>ops.some(o=>o.id===id);
+ if(has('heli')&&p.cash>reserve(g,p)*3){let best=1;for(let s=1;s<=12;s++){if(tileScore(g,p,(p.pos+s)%N)>tileScore(g,p,(p.pos+best)%N))best=s;}if(tileScore(g,p,(p.pos+best)%N)>20)cand.push(['heli',best]);}
+ if(!cand.length&&has('metro')){const st=stations().filter(i=>i!==p.pos).sort((a,b)=>tileScore(g,p,b)-tileScore(g,p,a))[0];if(tileScore(g,p,st)>20)cand.push(['metro',st]);}
+ if(!cand.length&&has('taxi')&&p.cash>reserve(g,p)*2)cand.push(['taxi']);
+ if(!cand.length&&has('bus')&&p.cash>reserve(g,p))cand.push(['bus']);
+ if(!cand.length)cand.push(['walk']);
+ let r=startMove(g,p,cand[0][0],cand[0][1]);
+ if(r&&r.taxi){const pick=r.taxi.slice().sort((a,b)=>tileScore(g,p,(p.pos+b)%N)-tileScore(g,p,(p.pos+a)%N))[0];r=finishTaxi(g,p,pick);}
+ res.push(r);
+ if(p.bankrupt||g.over)return res;
+ const realRate=loanRate(g,p)-g.macro.inf;
+ if(g.pendingBuy===p.pos){
+  const v=landValue(g,p.pos);
+  if(p.cash<v+reserve(g,p)&&(realRate<0.004||g.macro.cycle<=1)){const need=v+reserve(g,p)-p.cash;if(need<=creditLimit(g,p)*0.7)borrow(g,p,need);}
+  if(p.cash>=v+reserve(g,p)*0.5)buy(g,p);
+ }
+ // ساخت‌وساز
+ for(const i of owned(g,p.id).sort((a,b)=>g.tiles[b].base-g.tiles[a].base)){
+  const t=g.tiles[i];if(t.type!=='land')continue;
+  const bt=t.btype||(ownsGroup(g,p.id,t.g)?'res':(t.g===4||g.macro.cycle===0?'ind':'com'));
+  while(!buildCheck(g,p,i,bt)&&p.cash-levelCost(g,i)>reserve(g,p))build(g,p,i,bt);
+ }
+ // شرکت و تأمین مالی
+ if(!companyCheck(g,p)&&p.cash<reserve(g,p)*3)foundCompany(g,p);
+ if(p.company&&p.cash<reserve(g,p)){const s=stockById(g,p.company),n=Math.min((p.stocks[p.company]||0)-51,20);if(n>0)sellStock(g,p,p.company,n);}
+ // بورس
+ if(p.cash>reserve(g,p)*4){const pick=g.macro.inf>0.015?'oil':g.macro.cycle>=2?'food':'tech';const s=stockById(g,pick);const n=Math.floor((p.cash-reserve(g,p)*3)*0.3/s.price);if(n>0)buyStock(g,p,pick,n);}
+ if(g.macro.cycle===3)for(const id of ['tech','build'])if(p.stocks[id])sellStock(g,p,id,p.stocks[id]);
+ for(const s of g.stocks)if(s.owner!==null&&s.owner!==p.id&&s.treasury>0&&p.cash>reserve(g,p)*3){const n=Math.min(s.treasury,Math.floor(p.cash*0.1/Math.max(1,s.price)));if(n>0)buyStock(g,p,s.id,n);}
+ // بدهی و سپرده
+ if(p.debt>0&&p.cash>reserve(g,p)*2&&realRate>0)repay(g,p,p.cash-reserve(g,p)*2);
+ if(p.cash>reserve(g,p)*5&&g.macro.rate*0.7>g.macro.inf)depositMoney(g,p,p.cash-reserve(g,p)*4);
+ // سبک زندگی
+ const nw=netWorth(g,p);p.life=nw>5000*c?2:nw<900*c?0:1;
+ return res;
+}
+return {newGame,BOARD,GROUPS,BTYPES,PHASES,LIFE,N,transportOptions,startMove,finishTaxi,buy,canBuy,build,buildCheck,sellBuilding,sellLand,borrow,repay,depositMoney,withdraw,buyStock,sellStock,foundCompany,companyCheck,endTurn,endOfDay,aiTurn,netWorth,realWorth,creditLimit,loanRate,landValue,levelCost,rent,dailyBiz,bizIncome,dailyCosts,incomeTax,propertyValue,stockValue,ownsGroup,owned,stations,stockById,fmt,pay,totalLevels,leverage};
+})();
+</script>
+
+<script>
+'use strict';
+/* ================= رابط کاربری ================= */
+const UI=(()=>{
+const E=ECON,COLORS=['#ffb300','#29b6f6','#ec407a','#66bb6a'];
+let g=null,busy=false,taxiOpts=null;
+const $=id=>document.getElementById(id);
+const f=v=>E.fmt(v),pct=v=>(v*100).toFixed(2)+'٪';
+const cp=()=>g.players[g.cur];
+function cell(i){if(i===0)return[9,9];if(i<8)return[9,9-i];if(i===8)return[9,1];if(i<16)return[9-(i-8),1];if(i===16)return[1,1];if(i<24)return[1,1+(i-16)];if(i===24)return[1,9];return[1+(i-24),9];}
+const ICON={start:'🏁',news:'📰',tax:'💸',station:'🚉',utility:'⚡',bank:'🏦',exchange:'📈',audit:'🔍'};
+
+function setup(){
+ const box=$('mbox');
+ box.innerHTML=`<div id="setup"><h2>امپراتوری بازار</h2><p class="hint">مونوپولی اقتصادی: تورم، نرخ بهره، چرخهٔ تجاری، وام، بورس، مالیات، هزینهٔ روزانه و ورشکستگی.</p>
+ ${[0,1,2,3].map(i=>`<div class="prow"><span class="dot" style="background:${COLORS[i]};margin-top:8px"></span><input id="pn${i}" value="${i?'رقیب '+(i):'شما'}"><select id="pt${i}"><option value="h" ${i?'':'selected'}>انسان</option><option value="a" ${i?'selected':''}>هوش مصنوعی</option><option value="x">—بدون بازیکن—</option></select></div>`).join('')}
+ <div class="row">طول بازی <select id="days"><option>20</option><option selected>40</option><option>60</option></select> روز
+ <button class="pri" onclick="UI.start()">شروع بازی</button></div></div>`;
+ $('modal').style.display='flex';
+}
+function start(){
+ const players=[];for(let i=0;i<4;i++){const t=$('pt'+i).value;if(t==='x')continue;players.push({name:$('pn'+i).value||('بازیکن '+(i+1)),ai:t==='a',color:COLORS[i]});}
+ if(players.length<2){alert('دست‌کم ۲ بازیکن لازم است');return;}
+ g=E.newGame({players,days:+$('days').value});
+ close();$('app').style.display='flex';buildBoard();render();loop();
+}
+function buildBoard(){
+ const b=$('board');b.innerHTML='';
+ E.BOARD.forEach((t,i)=>{const[r,c]=cell(i);const d=document.createElement('div');d.className='tile'+(i%8===0?' corner':t.type!=='land'?' special':'');d.style.gridRow=r;d.style.gridColumn=c;d.id='t'+i;d.onclick=()=>tileInfo(i);b.appendChild(d);});
+ const ce=document.createElement('div');ce.id='center';
+ ce.innerHTML=`<div class="row" style="justify-content:space-between"><b id="dayLbl"></b><span id="cycle" class="badge"></span></div>
+ <div class="stats" id="stats"></div><canvas id="chart"></canvas><div id="news"></div><div id="log"></div>`;
+ b.appendChild(ce);
+}
+function renderTiles(){
+ E.BOARD.forEach((t,i)=>{
+  const s=g.tiles[i],d=$('t'+i),o=s.owner!==null?g.players[s.owner]:null;
+  let h='';
+  if(t.type==='land')h+=`<div class="strip" style="background:${E.GROUPS[t.g].c}"></div>`;
+  else h+=`<div class="ic">${ICON[t.type]||''}</div>`;
+  h+=`<div class="nm">${t.name}</div>`;
+  if(s.type==='land'||s.type==='station'||s.type==='utility')h+=o?`<div class="pr">اجاره ${f(E.rent(g,i,g.lastDice))}</div>`:`<div class="pr">${f(E.landValue(g,i))}</div>`;
+  if(s.level)h+=`<div class="bl">${E.BTYPES[s.btype].ic.repeat(s.level)}</div>`;
+  h+=`<div class="own" style="border-color:${o?o.color:'transparent'}"></div><div class="tokens">${g.players.filter(p=>!p.bankrupt&&p.pos===i).map(p=>`<span class="tok" style="background:${p.color}" title="${p.name}"></span>`).join('')}</div>`;
+  d.innerHTML=h;
+ });
+}
+function renderCenter(){
+ const m=g.macro,ph=E.PHASES[m.cycle],h=m.history,old=h[Math.max(0,h.length-11)];
+ $('dayLbl').textContent=g.over?'پایان بازی':`روز ${f(g.day)} از ${f(g.maxDays)}`;
+ const cy=$('cycle');cy.textContent='چرخهٔ اقتصاد: '+ph.n;cy.style.background=ph.c;
+ const st=[['شاخص قیمت (CPI)',m.cpi.toFixed(3)],['تورم روزانه',pct(m.inf)],['تورم ۱۰ روز',pct(m.cpi/old.cpi-1)],['نرخ بهرهٔ بانک مرکزی',pct(m.rate)],
+  ['نرخ بهرهٔ واقعی',`<span class="${m.rate-m.inf>=0?'up':'down'}">${pct(m.rate-m.inf)}</span>`],['بیکاری',m.u.toFixed(1)+'٪'],['شاخص مسکن (واقعی)',m.housing.toFixed(2)],['حقوق پایه',f(200*m.wage)]];
+ $('stats').innerHTML=st.map(([a,b])=>`<div class="stat"><i>${a}</i><b>${b}</b></div>`).join('');
+ $('news').innerHTML=g.card?`📰 <b>${g.card.t}</b> — ${g.card.txt}`:'<span class="hint">در خانه‌های خبر، کارت اقتصادی کشیده می‌شود. ۱۲٪ احتمال خبر کلان در پایان هر روز.</span>';
+ $('log').innerHTML=g.log.slice(0,80).map(l=>`<div class="${l.cls}">[${f(l.day)}] ${l.msg}</div>`).join('');
+ drawChart();
+}
+function drawChart(){
+ const c=$('chart'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);const W=r.width,H=r.height,h=g.macro.history;if(h.length<2){return;}
+ const series=[['CPI',h.map(e=>e.cpi),'#ffb300'],['تورم٪',h.map(e=>e.inf*100),'#ef5350'],['بهره٪',h.map(e=>e.rate*100),'#42a5f5']];
+ x.font='11px Tahoma';
+ series.forEach(([n,v,col],k)=>{const mn=Math.min(...v),mx=Math.max(...v)+1e-9;x.strokeStyle=col;x.lineWidth=2;x.beginPath();v.forEach((y,i)=>{const px=8+(W-16)*i/(v.length-1),py=H-14-(H-28)*(y-mn)/(mx-mn);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();x.fillStyle=col;x.fillText(`${n}: ${v[v.length-1].toFixed(n==='CPI'?3:2)}`,W-10-k*110-90,12);});
+}
+function renderPlayers(){
+ $('players').innerHTML=g.players.map(p=>{
+  const nw=E.netWorth(g,p);
+  return `<div class="pl ${p.id===g.cur&&!g.over?'cur':''} ${p.bankrupt?'dead':''}"><span class="dot" style="background:${p.color}"></span><b>${p.name}${p.ai?' 🤖':''}</b><span>${f(p.cash)}</span>
+  <small>ثروت ${f(nw)} (واقعی ${f(E.realWorth(g,p))}) · وام ${f(p.debt)} · سپرده ${f(p.deposit)} · ${E.LIFE[p.life].n}${p.lastDelta?` · دیروز <span class="${p.lastDelta>0?'up':'down'}">${f(p.lastDelta)}</span>`:''}</small></div>`;}).join('');
+}
+function renderActions(){
+ const a=$('actions'),p=cp();
+ if(g.over){$('turnTitle').textContent='پایان بازی';a.innerHTML=`<button class="pri" onclick="UI.results()">جدول نتایج</button>`;return;}
+ $('turnTitle').innerHTML=`نوبت <span style="color:${p.color}">${p.name}</span>`;
+ if(p.ai){a.innerHTML='<p class="hint">هوش مصنوعی در حال تصمیم‌گیری...</p>';return;}
+ if(busy){a.innerHTML='<p class="hint">در حال حرکت...</p>';return;}
+ const c=E.dailyCosts(g,p);
+ const costs=`<p class="hint">هزینهٔ امشب: زندگی ${f(c.living)} · نگهداری ${f(c.maint)} · مالیات املاک ${f(c.ptax)} · بهره ${f(c.interest)} | درآمد کسب‌وکار ${f(E.bizIncome(g,p.id))}</p>`;
+ if(g.phase==='move'){
+  const ops=E.transportOptions(g,p);
+  a.innerHTML=`<p class="hint">وسیلهٔ حرکت را بر اساس پول و موقعیتت انتخاب کن:</p><div class="row opts">${ops.map(o=>`<button ${o.ok?'':'disabled'} title="${o.ok?'':o.why}" onclick="UI.move('${o.id}')"><b>${o.n} ${o.cost?'— '+f(o.cost):''}</b><span>${o.ok?o.d:o.why}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:6px">هلیکوپتر: <select id="heliN">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('')}</select> مترو به: <select id="metroD">${E.stations().filter(i=>i!==p.pos).map(i=>`<option value="${i}">${E.BOARD[i].name}</option>`).join('')}</select></div>
+  ${toolbar(p)}${costs}`;
+  return;
+ }
+ if(g.phase==='taxi'&&taxiOpts){a.innerHTML=`<p>تاس‌ها: ${taxiOpts[0]} و ${taxiOpts[1]} — کدام را می‌روی؟</p><div class="row">${taxiOpts.map(s=>`<button class="pri" onclick="UI.taxi(${s})">${s} خانه → ${E.BOARD[(p.pos+s)%E.N].name}</button>`).join('')}</div>`;return;}
+ let h='';
+ if(g.pendingBuy===p.pos){const v=E.landValue(g,p.pos);h+=`<div class="card" style="background:var(--panel2)"><b>${E.BOARD[p.pos].name}</b> بی‌صاحب است. قیمت: ${f(v)}<div class="row" style="margin-top:6px"><button class="pri" ${p.cash>=v?'':'disabled'} onclick="UI.buy()">خرید</button><button onclick="UI.skipBuy()">صرف‌نظر</button><button onclick="UI.bank()">وام برای خرید</button></div></div>`;}
+ h+=toolbar(p)+costs+`<button class="pri" style="width:100%;margin-top:6px" onclick="UI.end()">پایان نوبت</button>`;
+ a.innerHTML=h;
+}
+function toolbar(p){
+ const ce=E.companyCheck(g,p);
+ return `<div class="row" style="margin-top:8px"><button onclick="UI.props()">املاک و ساخت</button><button onclick="UI.bank()">بانک</button><button onclick="UI.market()">بورس${p.freeTrade?' (بدون کارمزد)':''}</button>
+ <button ${ce?'disabled':''} title="${ce||''}" onclick="UI.company()">تأسیس شرکت</button>
+ <label class="row" style="gap:4px">سبک زندگی <select onchange="UI.life(this.value)">${E.LIFE.map((l,i)=>`<option value="${i}" ${p.life===i?'selected':''}>${l.n}</option>`).join('')}</select></label></div>`;
+}
+function render(){if(!g)return;renderTiles();renderCenter();renderPlayers();renderActions();if($('modal').style.display==='flex'&&modalRefresh)modalRefresh();}
+let modalRefresh=null;
+function open(html,refresh){$('mbox').innerHTML=html+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;$('modal').style.display='flex';modalRefresh=refresh||null;}
+function close(){$('modal').style.display='none';modalRefresh=null;}
+function err(e){if(e)alert(e);render();}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function animate(res){
+ if(!res||!res.path)return;const p=cp();const final=p.pos;busy=true;renderActions();
+ const steps=res.path.length>12?[...res.path.slice(-1)]:res.path;
+ p.pos=res.from;
+ for(const pos of steps){p.pos=pos;renderTiles();await sleep(steps.length>1?110:200);}
+ p.pos=final;busy=false;
+}
+async function move(mode){
+ const p=cp();const arg=mode==='heli'?+$('heliN').value:mode==='metro'?+$('metroD').value:0;
+ const r=E.startMove(g,p,mode,arg);if(r.err)return err(r.err);
+ if(r.taxi){taxiOpts=r.taxi;render();return;}
+ await animate(r);after();
+}
+async function taxi(s){const r=E.finishTaxi(g,cp(),s);taxiOpts=null;if(r.err)return err(r.err);await animate(r);after();}
+function after(){if(cp().bankrupt&&!g.over){E.endTurn(g);}render();loop();}
+async function loop(){
+ while(g&&!g.over&&cp().ai&&!busy){
+  const p=cp(),before=p.pos;render();await sleep(+$('speed').value);
+  const res=E.aiTurn(g,p);const last=res.find(r=>r&&r.path);
+  if(last&&!p.bankrupt){const fin=p.pos;await animate({from:before,path:last.path});p.pos=fin;}
+  render();await sleep(+$('speed').value);
+  E.endTurn(g);
+ }
+ render();if(g&&g.over)results();
+}
+function end(){if(g.phase!=='act'||busy)return;E.endTurn(g);render();loop();}
+
+function tileInfo(i){
+ const t=g.tiles[i],o=t.owner!==null?g.players[t.owner]:null,p=cp();
+ const show=()=>{
+  let h=`<h3>${t.name}${t.type==='land'?` <span class="badge" style="background:${E.GROUPS[t.g].c}">${E.GROUPS[t.g].n}</span>`:''}</h3>`;
+  const prop=['land','station','utility'].includes(t.type);
+  if(prop){
+   h+=`<table><tr><td>مالک</td><td>${o?o.name:'بانک (قابل خرید)'}</td></tr><tr><td>ارزش زمین</td><td>${f(E.landValue(g,i))}</td></tr>`;
+   if(o)h+=`<tr><td>اجارهٔ فعلی</td><td>${f(E.rent(g,i,g.lastDice))}</td></tr>`;
+   if(t.type==='land')h+=`<tr><td>هزینهٔ هر طبقه</td><td>${f(E.levelCost(g,i))}</td></tr><tr><td>ساختمان</td><td>${t.level?E.BTYPES[t.btype].n+' سطح '+t.level:'—'}</td></tr>`;
+   h+=`<tr><td>درآمد روزانه</td><td>${f(E.dailyBiz(g,i))}</td></tr></table>`;
+   if(t.type==='station')h+='<p class="hint">مالک ایستگاه، اتوبوس را رایگان سوار می‌شود. اجاره با تعداد ایستگاه‌ها دو برابر می‌شود.</p>';
+   if(t.type==='utility')h+='<p class="hint">قیمت تنظیمی: درآمد روزانه فقط با نصف تورم رشد می‌کند. اجاره = مجموع تاس × ۴ (یا ×۱۰ با هر دو).</p>';
+   if(o&&o.id===p.id&&!p.ai&&!g.over){
+    if(t.type==='land'){
+     const opts=t.level?[t.btype]:Object.keys(E.BTYPES);
+     h+=`<div class="row" style="margin-top:8px">${opts.map(b=>{const e=E.buildCheck(g,p,i,b);return `<button ${e?'disabled':''} title="${e||E.BTYPES[b].d}" onclick="UI.build(${i},'${b}')">${E.BTYPES[b].ic} ساخت ${E.BTYPES[b].n} (${f(E.levelCost(g,i))})</button>`;}).join('')}</div>`;
+     if(!t.level)h+=`<p class="hint">${Object.values(E.BTYPES).map(b=>`${b.ic} <b>${b.n}</b>: ${b.d}`).join('<br>')}</p>`;
+     else if(t.level<3&&!E.ownsGroup(g,p.id,t.g))h+='<p class="hint">طبقهٔ بعدی نیاز به مالکیت کل محله دارد.</p>';
+    }
+    h+=`<div class="row" style="margin-top:6px">${t.level?`<button onclick="UI.sellB(${i})">فروش یک طبقه (۵۰٪)</button>`:''}<button class="bad" ${t.level?'disabled':''} onclick="UI.sellL(${i})">فروش زمین به بانک (۷۰٪)</button></div>`;
+   }
+  }else{
+   const D={start:'عبور: حقوق پایه (با شاخص دستمزد که فقط ۷۰٪ تورم را جبران می‌کند).',news:'کارت خبر اقتصادی: رویداد کلان یا شخصی.',tax:i===4?'مالیات بر درآمد: ۸٪ ثروت خالص، حداکثر ۲۰۰×CPI.':'مالیات کالای لوکس: بسته به سبک زندگی.',bank:'۳ روز تخفیف بهرهٔ وام.',exchange:'معاملهٔ سهام در همین نوبت بدون کارمزد.',audit:'۵۰٪ احتمال جریمهٔ ۳٪ ثروت (لوکس‌ها ۱٫۵ برابر).'};
+   h+=`<p>${D[t.type]||''}</p>`;
+  }
+  return h;
+ };
+ open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+}
+function props(){
+ const p=cp();
+ const show=()=>{const ids=E.owned(g,p.id);
+  return `<h3>املاک ${p.name}</h3>${ids.length?`<table><tr><th>ملک</th><th>ساختمان</th><th>ارزش</th><th>اجاره</th><th>درآمد روزانه</th><th></th></tr>${ids.map(i=>{const t=g.tiles[i];return `<tr><td>${t.name}</td><td>${t.level?E.BTYPES[t.btype].ic+t.level:'—'}</td><td>${f(E.landValue(g,i)+t.level*E.levelCost(g,i))}</td><td>${f(E.rent(g,i,7))}</td><td>${f(E.dailyBiz(g,i))}</td><td><button onclick="UI.tileInfo(${i})">مدیریت</button></td></tr>`;}).join('')}</table>`:'<p class="hint">هنوز ملکی نداری.</p>'}
+  <p class="hint">طبقهٔ اول روی هر زمین ممکن است؛ طبقه‌های دوم و سوم فقط با مالکیت کل محله. نگهداری روزانه ۰٫۸٪ ارزش ساختمان و مالیات املاک ۰٫۱۵٪ ارزش کل است.</p>`;};
+ open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+}
+function bank(){
+ const p=cp();
+ const show=()=>{const lim=E.creditLimit(g,p),lr=E.loanRate(g,p),real=lr-g.macro.inf;
+  return `<h3>🏦 بانک</h3><table>
+  <tr><td>پول نقد</td><td>${f(p.cash)}</td></tr><tr><td>وام</td><td>${f(p.debt)}</td></tr><tr><td>سپرده</td><td>${f(p.deposit)}</td></tr>
+  <tr><td>سقف اعتبار باقی‌مانده</td><td>${f(lim)}</td></tr><tr><td>بهرهٔ روزانهٔ وام شما</td><td>${pct(lr)}${p.discountDays?' (با تخفیف)':''}</td></tr>
+  <tr><td>سود روزانهٔ سپرده</td><td>${pct(g.macro.rate*0.7)}</td></tr><tr><td>اهرم مالی</td><td>${(E.leverage(g,p)*100).toFixed(0)}٪</td></tr>
+  <tr><td>بهرهٔ واقعی وام (بهره − تورم)</td><td class="${real<0?'up':'down'}">${pct(real)}</td></tr></table>
+  <p class="hint">${real<0?'بهرهٔ واقعی منفی است: تورم بدهی را می‌خورد و وام گرفتن برای خرید دارایی جذاب است.':'بهرهٔ واقعی مثبت است: بدهی گران است؛ بازپرداخت یا سپرده‌گذاری را در نظر بگیر.'} اهرم بالای ۵۰٪ جریمهٔ بهره دارد.</p>
+  <div class="row"><input id="amt" type="number" min="0" value="${Math.min(500,lim)}" style="width:120px">
+  <button onclick="UI.bankOp('borrow')">وام</button><button onclick="UI.bankOp('repay')">بازپرداخت</button><button onclick="UI.bankOp('dep')">سپرده</button><button onclick="UI.bankOp('wd')">برداشت</button></div>`;};
+ open(show(),()=>{const v=$('amt')?$('amt').value:null;$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;if(v!==null)$('amt').value=v;});
+}
+function bankOp(op){const p=cp(),v=+$('amt').value;const fn={borrow:E.borrow,repay:E.repay,dep:E.depositMoney,wd:E.withdraw}[op];err(fn(g,p,v));}
+function market(){
+ const p=cp();
+ const show=()=>`<h3>📈 بورس ${p.freeTrade?'(بدون کارمزد)':'(کارمزد ۱٪)'}</h3><table><tr><th>شرکت</th><th>قیمت</th><th>تغییر</th><th>دارایی شما</th><th></th></tr>${g.stocks.filter(s=>!s.delisted).map(s=>{const ch=s.prev?s.price/s.prev-1:0;const own=p.stocks[s.id]||0;
+  return `<tr><td>${s.name}${s.owner!==null?`<br><small class="hint">عرضه: ${s.treasury} سهم</small>`:''}</td><td>${s.price.toLocaleString('fa-IR')}</td><td class="${ch>=0?'up':'down'}">${(ch*100).toFixed(1)}٪</td><td>${own}</td>
+  <td><div class="row">${[1,10].map(n=>`<button onclick="UI.trade('${s.id}',${n})">+${n}</button><button onclick="UI.trade('${s.id}',${-n})">−${n}</button>`).join('')}</div></td></tr>`;}).join('')}</table>
+  <p class="hint">نفت: پوشش تورم. فناوری: پرنوسان و حساس به نرخ بهره. ساختمان: هم‌جهت با مسکن. غذایی: دفاعی در رکود. سود نقدی روزانه با ۱۰٪ مالیات پرداخت می‌شود. سهام شرکت بازیکنان بر اساس دارایی و درآمد آن‌ها قیمت می‌خورد و با ورشکستگی مؤسس صفر می‌شود.</p>`;
+ open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+}
+function trade(id,n){const p=cp();err(n>0?E.buyStock(g,p,id,n):E.sellStock(g,p,id,-n));}
+function company(){const e=E.foundCompany(g,cp());err(e);if(!e)market();}
+function results(){
+ if(!g.ranking)return;
+ open(`<h2>🏆 نتایج</h2><table><tr><th>رتبه</th><th>بازیکن</th><th>ثروت اسمی</th><th>ثروت واقعی (به قیمت روز اول)</th></tr>${g.ranking.map((r,k)=>`<tr><td>${k+1}</td><td>${r.name}${r.bankrupt?' 💀':''}</td><td>${f(r.nw)}</td><td>${f(r.real)}</td></tr>`).join('')}</table>
+ <p class="hint">شاخص قیمت از ۱ به ${g.macro.cpi.toFixed(2)} رسید؛ یعنی هر سکهٔ روز اول اکنون ${(1/g.macro.cpi).toFixed(2)} ارزش دارد.</p><button class="pri" onclick="UI.newGame()">بازی تازه</button>`);
+}
+function help(){open(`<h3>راهنما</h3><div class="hint" style="color:var(--ink)">
+<p><b>هدف:</b> بیشترین ثروت خالص در پایان روزها، یا آخرین بازیکن غیرورشکسته.</p>
+<p><b>حرکت بر اساس پول و موقعیت:</b> پیاده (۱ تاس، رایگان)؛ اتوبوس (۲ تاس، برای مالک ایستگاه رایگان)؛ تاکسی (ثروت ≥۶۰۰×CPI؛ یکی از تاس‌ها یا جمع)؛ هلیکوپتر (ثروت ≥۲۵۰۰×CPI؛ دقیقاً ۱ تا ۱۲)؛ مترو (اگر روی ایستگاهی، به هر ایستگاه).</p>
+<p><b>خلق موقعیت:</b> روی زمین خود کاربری مسکونی/تجاری/صنعتی بساز، محله را کامل کن، شرکت سهامی ثبت کن و با فروش سهام سرمایه جذب کن، وام بگیر و اهرم بساز.</p>
+<p><b>هزینهٔ روزانه</b> (پایان هر دور): هزینهٔ زندگی طبق سبک زندگی، نگهداری ساختمان، مالیات املاک، مالیات تصاعدی بر درآمد روز، بهرهٔ وام.</p>
+<p><b>اقتصاد کلان:</b> تورم از رشد نقدینگی، شکاف تقاضا و شوک‌ها می‌آید؛ بانک مرکزی با قاعدهٔ تیلور نرخ بهره را تنظیم می‌کند؛ نرخ بهرهٔ بالا مسکن را سرد و احتمال رکود را زیاد می‌کند. چرخه: رونق ← ثبات ← رکود ← بحران. حقوق‌ها فقط ۷۰٪ تورم را جبران می‌کنند.</p>
+<p><b>ورشکستگی:</b> اگر پول نقد کم بیاوری، به ترتیب سپرده، سهام، وام اضطراری، ساختمان (۵۰٪) و زمین (۶۰٪) نقد می‌شود؛ اگر باز کم بود، ورشکسته می‌شوی و املاکت به بانک برمی‌گردد.</p>
+<p>روی هر خانه کلیک کن تا جزئیات و گزینه‌های ساخت را ببینی.</p></div>`);}
+function life(v){cp().life=+v;render();}
+return {start,newGame:()=>{close();setup();},help,move,taxi,end,buy:()=>err(E.buy(g,cp())),skipBuy:()=>{g.pendingBuy=null;render();},
+ props,bank,bankOp,market,trade,company,results,life,tileInfo,close,
+ redraw:()=>render(),build:(i,b)=>err(E.build(g,cp(),i,b)),sellB:i=>err(E.sellBuilding(g,cp(),i)),sellL:i=>err(E.sellLand(g,cp(),i)),setup};
+})();
+if(typeof document!=='undefined'&&document.getElementById('app'))UI.setup();
+if(typeof addEventListener!=='undefined')addEventListener('resize',()=>UI.redraw());
+</script>
+</body>
+</html>
