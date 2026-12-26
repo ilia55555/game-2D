@@ -5,75 +5,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>امپراتوری بازار — نمونهٔ اولیه</title>
 <style>
-:root{--bg:#10141c;--panel:#1a2130;--panel2:#232c3f;--ink:#e8edf5;--mute:#8b97ad;--acc:#ffb300;--good:#43a047;--bad:#e53935;--line:#2f3a52}
+:root{--bg:#0e1420;--panel:#172033;--panel2:#1f2b42;--ink:#eef2f8;--mute:#8c99b0;--acc:#ffb300;--good:#4caf50;--bad:#ef5350;--line:#2a3854;--felt:#15392c;--tile:#fbf7ee}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;font-size:14px}
-button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--acc)}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.pri{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:bold}
-button.bad{background:#5a1f22;border-color:#8a2b2f}
-select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px}
-#app{display:flex;gap:10px;padding:10px;height:100%}
-#side{width:360px;flex:none;display:flex;flex-direction:column;gap:10px;overflow:auto}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 30% 20%,#18233a,var(--bg) 70%);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;font-size:14px}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){border-color:var(--acc);transform:translateY(-1px)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.pri{background:linear-gradient(#ffc233,#f5a300);color:#2a1a00;border:0;font-weight:bold}
+button.bad{background:#4a1d22;border-color:#7a2a30}
+select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px}
+#app{display:flex;gap:14px;padding:14px;height:100%}
+#side{width:340px;flex:none;display:flex;flex-direction:column;gap:12px;overflow:auto}
 #main{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-.card h3{margin:0 0 8px;font-size:15px}
-.pl{display:grid;grid-template-columns:14px 1fr auto;gap:4px 8px;align-items:center;padding:6px;border-radius:8px;margin-bottom:4px;background:var(--panel2);border:2px solid transparent}
-.pl.cur{border-color:var(--acc)}
-.pl.dead{opacity:.35;text-decoration:line-through}
-.dot{width:14px;height:14px;border-radius:50%}
-.pl small{color:var(--mute);grid-column:2/4}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.opts button{flex:1 1 45%;text-align:right}
-.opts button b{display:block}
-.opts button span{font-size:11px;color:var(--mute)}
-#board{direction:ltr;display:grid;grid-template-columns:1.35fr repeat(7,1fr) 1.35fr;grid-template-rows:1.35fr repeat(7,1fr) 1.35fr;gap:2px;width:min(calc(100vh - 20px),100%);aspect-ratio:1;background:var(--line);border:2px solid var(--line);border-radius:10px;overflow:hidden}
-.tile{direction:rtl;background:#f4efe3;color:#222;position:relative;font-size:clamp(7px,1.05vmin,11px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px;text-align:center;cursor:pointer;overflow:hidden;line-height:1.2}
-.tile:hover{filter:brightness(1.07)}
-.tile .strip{width:100%;height:18%;flex:none;border-radius:2px;margin-bottom:1px}
-.tile .nm{font-weight:bold}
-.tile .pr{color:#555}
-.tile .bl{font-size:1.2em;letter-spacing:-2px}
-.tile.corner{background:#ffe9b0;justify-content:center;font-size:clamp(8px,1.25vmin,13px)}
-.tile.special{background:#e3ecf7}
-.tile .own{position:absolute;inset:0;border:3px solid transparent;pointer-events:none}
-.tokens{position:absolute;bottom:2px;left:2px;display:flex;flex-wrap:wrap;gap:1px;max-width:90%}
-.tok{width:clamp(9px,1.7vmin,16px);height:clamp(9px,1.7vmin,16px);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0008}
-.tile .ic{font-size:1.6em}
-#center{grid-column:2/9;grid-row:2/9;background:var(--panel);display:flex;flex-direction:column;padding:10px;gap:8px;direction:rtl;min-height:0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.stat{background:var(--panel2);border-radius:8px;padding:5px 7px}
-.stat i{font-style:normal;font-size:11px;color:var(--mute);display:block}
-.stat b{font-size:clamp(11px,1.6vmin,16px)}
-.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:bold;color:#fff}
-#chart{width:100%;height:22%;min-height:70px;background:var(--panel2);border-radius:8px}
-#news{background:#2b2410;border:1px solid #6b5a1f;border-radius:8px;padding:6px 8px;min-height:2.2em}
-#log{flex:1;overflow:auto;background:var(--panel2);border-radius:8px;padding:6px;font-size:12px;min-height:0}
-#log div{padding:2px 0;border-bottom:1px solid #ffffff0d}
-#log .good{color:#81c784}#log .bad{color:#ef9a9a}#log .macro{color:#ffd54f}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 20px #0005}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.step{font-size:12px;color:var(--mute);margin-bottom:8px}
+/* بازیکنان */
+.pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;margin-bottom:6px;background:var(--panel2);border:2px solid transparent}
+.pl.cur{border-color:var(--acc);box-shadow:0 0 0 3px #ffb30022}
+.pl.dead{opacity:.3}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#111;flex:none}
+.pl .info{flex:1;min-width:0}
+.pl .nm{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sub{font-size:11px;color:var(--mute)}
+.pl .cash{font-size:17px;font-weight:bold}
+/* حرکت */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px}
+.tbtn .em{font-size:26px}
+.tbtn small{font-size:11px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pick button{flex:1 1 40px;padding:6px}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.agrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;font-size:12px}
+.agrid .em{font-size:22px}
+.seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:transparent;padding:6px;font-size:12px}
+.seg button.on{background:var(--acc);color:#2a1a00;font-weight:bold}
+.money{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px;padding:8px 10px;background:var(--panel2);border-radius:10px}
+.money b{color:var(--ink)}
+.offer{background:linear-gradient(135deg,#2c3a1f,#1f2b42);border:1px solid #4c6b2f;border-radius:14px;padding:12px;margin-bottom:6px}
+.offer .t{font-size:16px;font-weight:bold}
+.big{width:100%;margin-top:10px;padding:12px;font-size:15px}
+/* تخته */
+#board{direction:ltr;display:grid;grid-template-columns:1.4fr repeat(7,1fr) 1.4fr;grid-template-rows:1.4fr repeat(7,1fr) 1.4fr;gap:3px;width:min(calc(100vh - 28px),100%);aspect-ratio:1;background:var(--felt);padding:3px;border-radius:18px;box-shadow:0 10px 40px #0008}
+.tile{direction:rtl;background:var(--tile);color:#2b2b2b;position:relative;font-size:clamp(7px,1.1vmin,12px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 2px 3px;text-align:center;cursor:pointer;overflow:hidden;border-radius:6px;line-height:1.25}
+.tile:hover{outline:2px solid var(--acc);z-index:2}
+.tile .band{width:calc(100% + 4px);height:22%;flex:none}
+.tile .nm{font-weight:bold;padding:0 1px}
+.tile .pr{color:#7a7468;font-size:.95em}
+.tile .bl{font-size:1.25em;letter-spacing:-3px;line-height:1}
+.tile .ic{font-size:2em;margin-top:6%}
+.tile.corner{background:#fff3cf;justify-content:center;gap:4%;font-size:clamp(8px,1.3vmin,14px)}
+.tile.corner .ic{font-size:2.6em;margin:0}
+.tile.special{background:#eef2f7}
+.tile .ownbar{position:absolute;left:0;right:0;bottom:0;height:5px}
+.tile.mine{box-shadow:inset 0 0 0 2px var(--oc)}
+.tile.here{animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+.tokens{position:absolute;top:24%;left:50%;transform:translateX(-50%);display:flex;gap:2px;z-index:3}
+.tok{width:clamp(13px,2.4vmin,24px);height:clamp(13px,2.4vmin,24px);border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #0009;display:flex;align-items:center;justify-content:center;font-size:.85em;font-weight:bold;color:#111;transition:.1s}
+/* مرکز */
+#center{grid-column:2/9;grid-row:2/9;background:linear-gradient(160deg,#1a2740,#121b2c);border-radius:10px;display:flex;flex-direction:column;padding:4%;gap:3%;direction:rtl;min-height:0;font-size:clamp(10px,1.4vmin,15px)}
+.ctop{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.7em;font-weight:900;color:var(--acc);letter-spacing:-.5px}
+.pill{display:inline-block;padding:.3em 1em;border-radius:30px;font-weight:bold;color:#fff}
+.prog{height:6px;background:#ffffff14;border-radius:6px;overflow:hidden}.prog div{height:100%;background:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3%}
+.kpi{background:#ffffff0a;border-radius:12px;padding:.7em;text-align:center}
+.kpi i{font-style:normal;color:var(--mute);font-size:.8em;display:block}
+.kpi b{font-size:1.5em;display:block;margin-top:.15em}
+.kpi small{font-size:.75em}
+#chart{width:100%;flex:1;min-height:40px;background:#ffffff08;border-radius:12px}
+#event{background:#ffffff0d;border-radius:12px;padding:.8em 1em;display:flex;gap:.8em;align-items:center;min-height:3.5em}
+#event .em{font-size:2em}
+.cfoot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:.85em}
+.dice{display:flex;gap:6px}.die{width:2em;height:2em;background:#fff;color:#111;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.1em;box-shadow:0 2px 4px #0006}
 .up{color:#81c784}.down{color:#ef9a9a}
-#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:10px}
-#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:680px;width:100%;max-height:90vh;overflow:auto}
+/* مدال و اعلان */
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:10px;backdrop-filter:blur(3px)}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-120%);background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:10px 18px;z-index:10;transition:.3s;font-weight:bold;box-shadow:0 8px 30px #000a}
+#toast.on{transform:translateX(-50%) translateY(0)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:5px;border-bottom:1px solid var(--line);text-align:right}
-.hint{color:var(--mute);font-size:12px;line-height:1.7}
-#setup .prow{display:flex;gap:6px;margin-bottom:6px}
+td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right}
+.hint{color:var(--mute);font-size:12px;line-height:1.8}
+.loglist div{padding:4px 0;border-bottom:1px solid #ffffff0d;font-size:12px}
+.loglist .good{color:#81c784}.loglist .bad{color:#ef9a9a}.loglist .macro{color:#ffd54f}
+#setup .prow{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 #setup .prow input{flex:1}
-@media (max-width:900px){#app{flex-direction:column;height:auto}#side{width:100%}#board{width:100%}}
+@media (max-width:900px){#app{flex-direction:column-reverse;height:auto}#side{width:100%}#board{width:100%}}
 </style>
 </head>
 <body>
 <div id="app" style="display:none">
  <aside id="side">
-  <div class="card"><h3>بازیکنان</h3><div id="players"></div></div>
-  <div class="card"><h3 id="turnTitle">نوبت</h3><div id="actions"></div></div>
-  <div class="card row"><button onclick="UI.help()">راهنما</button><button onclick="UI.newGame()">بازی تازه</button><label class="row" style="gap:4px">سرعت هوش مصنوعی <select id="speed"><option value="900">آرام</option><option value="450" selected>عادی</option><option value="120">سریع</option></select></label></div>
+  <div class="card"><div id="players"></div></div>
+  <div class="card"><h3 id="turnTitle"></h3><div id="actions"></div></div>
+  <div class="row" style="display:flex;gap:6px"><button onclick="UI.help()">❔ راهنما</button><button onclick="UI.logs()">📜 تاریخچه</button><button onclick="UI.newGame()">🔄 بازی تازه</button>
+  <select id="speed" title="سرعت حریف‌ها"><option value="900">🐢 آرام</option><option value="450" selected>▶ عادی</option><option value="120">⏩ سریع</option></select></div>
  </aside>
  <main id="main"><div id="board"></div></main>
 </div>
 <div id="modal"><div class="box" id="mbox"></div></div>
-
+<div id="toast"></div>
 <script>
 'use strict';
 /* ================= موتور اقتصادی (بدون DOM؛ در تست Node هم اجرا می‌شود) ================= */
@@ -264,7 +299,7 @@ function arrive(g,p,steps,dice,label){
  const from=p.pos;const path=moveBy(g,p,steps);g.lastDice=dice.length>1?dice[0]+dice[1]:dice[0]*2;
  log(g,`${p.name} ${label} → ${g.tiles[p.pos].name}`);
  g.phase='act';const ev=p.bankrupt?{k:'dead'}:resolve(g,p);
- return {from,path,ev};
+ return {from,path,ev,dice};
 }
 function resolve(g,p){
  const t=g.tiles[p.pos],c=g.macro.cpi;g.card=null;
@@ -485,209 +520,225 @@ return {newGame,BOARD,GROUPS,BTYPES,PHASES,LIFE,N,transportOptions,startMove,fin
 /* ================= رابط کاربری ================= */
 const UI=(()=>{
 const E=ECON,COLORS=['#ffb300','#29b6f6','#ec407a','#66bb6a'];
-let g=null,busy=false,taxiOpts=null;
+let g=null,busy=false,taxiOpts=null,pickMode=null,lastDice=null,lastEvent=null,toastT=0;
 const $=id=>document.getElementById(id);
 const f=v=>E.fmt(v),pct=v=>(v*100).toFixed(2)+'٪';
 const cp=()=>g.players[g.cur];
+const ini=p=>p.name.trim().charAt(0)||'?';
 function cell(i){if(i===0)return[9,9];if(i<8)return[9,9-i];if(i===8)return[9,1];if(i<16)return[9-(i-8),1];if(i===16)return[1,1];if(i<24)return[1,1+(i-16)];if(i===24)return[1,9];return[1+(i-24),9];}
 const ICON={start:'🏁',news:'📰',tax:'💸',station:'🚉',utility:'⚡',bank:'🏦',exchange:'📈',audit:'🔍'};
+const TICON={walk:'🚶',bus:'🚌',taxi:'🚕',heli:'🚁',metro:'🚇'};
+
+function toast(msg){const t=$('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+function eventText(p,ev){
+ if(!ev)return null;const t=E.BOARD[p.pos];
+ if(ev.k==='rent')return {em:'💸',txt:`${p.name} <b>${f(ev.amt)}</b> اجاره به ${g.players[ev.to].name} داد`,bad:1};
+ if(ev.k==='tax')return {em:'🧾',txt:`${p.name} <b>${f(ev.amt)}</b> مالیات/جریمه داد`,bad:1};
+ if(ev.k==='card')return {em:'📰',txt:`<b>${ev.card.t}</b> — ${ev.card.txt}`};
+ if(ev.k==='buy')return {em:'🏷️',txt:`${p.name} روی «${t.name}» است — قیمت ${f(ev.price)}`};
+ if(ev.k==='bank')return {em:'🏦',txt:`${p.name}: ۳ روز تخفیف بهرهٔ وام`};
+ if(ev.k==='exchange')return {em:'📈',txt:`${p.name}: معاملهٔ بورس بدون کارمزد`};
+ if(ev.k==='own')return {em:'🏠',txt:`${p.name} روی ملک خودش ایستاد`};
+ return {em:ICON[t.type]||'📍',txt:`${p.name} به «${t.name}» رسید`};
+}
 
 function setup(){
- const box=$('mbox');
- box.innerHTML=`<div id="setup"><h2>امپراتوری بازار</h2><p class="hint">مونوپولی اقتصادی: تورم، نرخ بهره، چرخهٔ تجاری، وام، بورس، مالیات، هزینهٔ روزانه و ورشکستگی.</p>
- ${[0,1,2,3].map(i=>`<div class="prow"><span class="dot" style="background:${COLORS[i]};margin-top:8px"></span><input id="pn${i}" value="${i?'رقیب '+(i):'شما'}"><select id="pt${i}"><option value="h" ${i?'':'selected'}>انسان</option><option value="a" ${i?'selected':''}>هوش مصنوعی</option><option value="x">—بدون بازیکن—</option></select></div>`).join('')}
- <div class="row">طول بازی <select id="days"><option>20</option><option selected>40</option><option>60</option></select> روز
- <button class="pri" onclick="UI.start()">شروع بازی</button></div></div>`;
+ $('mbox').innerHTML=`<div id="setup"><div class="logo" style="font-size:28px;color:var(--acc);font-weight:900">امپراتوری بازار</div><p class="hint">مونوپولی اقتصادی: تورم، نرخ بهره، رونق و رکود، وام، بورس، مالیات و ورشکستگی.</p>
+ ${[0,1,2,3].map(i=>`<div class="prow"><span class="av" style="background:${COLORS[i]}">${i+1}</span><input id="pn${i}" value="${i?'رقیب '+i:'شما'}"><select id="pt${i}"><option value="h" ${i?'':'selected'}>👤 انسان</option><option value="a" ${i?'selected':''}>🤖 کامپیوتر</option><option value="x">— خالی —</option></select></div>`).join('')}
+ <div style="display:flex;gap:8px;align-items:center;margin-top:12px">طول بازی <select id="days"><option value="20">۲۰ روز</option><option value="40" selected>۴۰ روز</option><option value="60">۶۰ روز</option></select>
+ <button class="pri" style="flex:1" onclick="UI.start()">شروع بازی ▶</button></div></div>`;
  $('modal').style.display='flex';
 }
 function start(){
  const players=[];for(let i=0;i<4;i++){const t=$('pt'+i).value;if(t==='x')continue;players.push({name:$('pn'+i).value||('بازیکن '+(i+1)),ai:t==='a',color:COLORS[i]});}
  if(players.length<2){alert('دست‌کم ۲ بازیکن لازم است');return;}
- g=E.newGame({players,days:+$('days').value});
+ g=E.newGame({players,days:+$('days').value});lastDice=null;lastEvent=null;
  close();$('app').style.display='flex';buildBoard();render();loop();
 }
 function buildBoard(){
  const b=$('board');b.innerHTML='';
  E.BOARD.forEach((t,i)=>{const[r,c]=cell(i);const d=document.createElement('div');d.className='tile'+(i%8===0?' corner':t.type!=='land'?' special':'');d.style.gridRow=r;d.style.gridColumn=c;d.id='t'+i;d.onclick=()=>tileInfo(i);b.appendChild(d);});
  const ce=document.createElement('div');ce.id='center';
- ce.innerHTML=`<div class="row" style="justify-content:space-between"><b id="dayLbl"></b><span id="cycle" class="badge"></span></div>
- <div class="stats" id="stats"></div><canvas id="chart"></canvas><div id="news"></div><div id="log"></div>`;
+ ce.innerHTML=`<div class="ctop"><span class="logo">امپراتوری بازار</span><span id="cycle" class="pill"></span></div>
+ <div><div class="cfoot" style="margin-bottom:4px"><span id="dayLbl"></span><span id="dice" class="dice"></span></div><div class="prog"><div id="prog"></div></div></div>
+ <div class="kpis" id="kpis"></div><canvas id="chart"></canvas><div id="event"></div>`;
  b.appendChild(ce);
 }
 function renderTiles(){
+ const cur=g.over?null:cp();
  E.BOARD.forEach((t,i)=>{
   const s=g.tiles[i],d=$('t'+i),o=s.owner!==null?g.players[s.owner]:null;
-  let h='';
-  if(t.type==='land')h+=`<div class="strip" style="background:${E.GROUPS[t.g].c}"></div>`;
-  else h+=`<div class="ic">${ICON[t.type]||''}</div>`;
+  const prop=['land','station','utility'].includes(t.type);
+  let h=t.type==='land'?`<div class="band" style="background:${E.GROUPS[t.g].c}"></div>`:`<div class="ic">${ICON[t.type]||''}</div>`;
   h+=`<div class="nm">${t.name}</div>`;
-  if(s.type==='land'||s.type==='station'||s.type==='utility')h+=o?`<div class="pr">اجاره ${f(E.rent(g,i,g.lastDice))}</div>`:`<div class="pr">${f(E.landValue(g,i))}</div>`;
   if(s.level)h+=`<div class="bl">${E.BTYPES[s.btype].ic.repeat(s.level)}</div>`;
-  h+=`<div class="own" style="border-color:${o?o.color:'transparent'}"></div><div class="tokens">${g.players.filter(p=>!p.bankrupt&&p.pos===i).map(p=>`<span class="tok" style="background:${p.color}" title="${p.name}"></span>`).join('')}</div>`;
-  d.innerHTML=h;
+  if(prop&&!o)h+=`<div class="pr">${f(E.landValue(g,i))}</div>`;else if(prop)h+='<div></div>';
+  if(o)h+=`<div class="ownbar" style="background:${o.color}"></div>`;
+  const toks=g.players.filter(p=>!p.bankrupt&&p.pos===i);
+  if(toks.length)h+=`<div class="tokens">${toks.map(p=>`<span class="tok" style="background:${p.color}" title="${p.name}">${ini(p)}</span>`).join('')}</div>`;
+  d.innerHTML=h;d.title=o?`${t.name} — مالک: ${o.name} — اجاره ${f(E.rent(g,i,7))}`:t.name;
+  d.classList.toggle('here',!!cur&&cur.pos===i);
  });
 }
 function renderCenter(){
- const m=g.macro,ph=E.PHASES[m.cycle],h=m.history,old=h[Math.max(0,h.length-11)];
+ const m=g.macro,ph=E.PHASES[m.cycle],h=m.history,prev=h[Math.max(0,h.length-2)];
  $('dayLbl').textContent=g.over?'پایان بازی':`روز ${f(g.day)} از ${f(g.maxDays)}`;
- const cy=$('cycle');cy.textContent='چرخهٔ اقتصاد: '+ph.n;cy.style.background=ph.c;
- const st=[['شاخص قیمت (CPI)',m.cpi.toFixed(3)],['تورم روزانه',pct(m.inf)],['تورم ۱۰ روز',pct(m.cpi/old.cpi-1)],['نرخ بهرهٔ بانک مرکزی',pct(m.rate)],
-  ['نرخ بهرهٔ واقعی',`<span class="${m.rate-m.inf>=0?'up':'down'}">${pct(m.rate-m.inf)}</span>`],['بیکاری',m.u.toFixed(1)+'٪'],['شاخص مسکن (واقعی)',m.housing.toFixed(2)],['حقوق پایه',f(200*m.wage)]];
- $('stats').innerHTML=st.map(([a,b])=>`<div class="stat"><i>${a}</i><b>${b}</b></div>`).join('');
- $('news').innerHTML=g.card?`📰 <b>${g.card.t}</b> — ${g.card.txt}`:'<span class="hint">در خانه‌های خبر، کارت اقتصادی کشیده می‌شود. ۱۲٪ احتمال خبر کلان در پایان هر روز.</span>';
- $('log').innerHTML=g.log.slice(0,80).map(l=>`<div class="${l.cls}">[${f(l.day)}] ${l.msg}</div>`).join('');
+ $('prog').style.width=Math.min(100,(g.day-1)/g.maxDays*100)+'%';
+ const cy=$('cycle');cy.textContent=['☀️','⛅','🌧️','⛈️'][m.cycle]+' '+ph.n;cy.style.background=ph.c;
+ const arr=(a,b,inv)=>a>b+1e-9?`<small class="${inv?'down':'up'}">▲</small>`:a<b-1e-9?`<small class="${inv?'up':'down'}">▼</small>`:'';
+ const k=[['تورم روزانه',pct(m.inf),arr(m.inf,prev.inf,1)],['نرخ بهره',pct(m.rate),arr(m.rate,prev.rate,1)],['شاخص قیمت',m.cpi.toFixed(2),''],['بیکاری',m.u.toFixed(1)+'٪',arr(m.u,prev.u,1)]];
+ $('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><i>${a}</i><b>${b} ${c}</b></div>`).join('');
+ $('dice').innerHTML=lastDice?lastDice.map(d=>`<span class="die">${d}</span>`).join(''):'';
+ const ev=g.card?{em:'📰',txt:`<b>${g.card.t}</b> — ${g.card.txt}`}:lastEvent;
+ $('event').innerHTML=ev?`<span class="em">${ev.em}</span><span>${ev.txt}</span>`:'<span class="em">🎲</span><span class="hint">وسیلهٔ حرکت را از پنل کناری انتخاب کن.</span>';
  drawChart();
 }
 function drawChart(){
- const c=$('chart'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
- const x=c.getContext('2d');x.scale(dpr,dpr);const W=r.width,H=r.height,h=g.macro.history;if(h.length<2){return;}
- const series=[['CPI',h.map(e=>e.cpi),'#ffb300'],['تورم٪',h.map(e=>e.inf*100),'#ef5350'],['بهره٪',h.map(e=>e.rate*100),'#42a5f5']];
- x.font='11px Tahoma';
- series.forEach(([n,v,col],k)=>{const mn=Math.min(...v),mx=Math.max(...v)+1e-9;x.strokeStyle=col;x.lineWidth=2;x.beginPath();v.forEach((y,i)=>{const px=8+(W-16)*i/(v.length-1),py=H-14-(H-28)*(y-mn)/(mx-mn);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();x.fillStyle=col;x.fillText(`${n}: ${v[v.length-1].toFixed(n==='CPI'?3:2)}`,W-10-k*110-90,12);});
+ const c=$('chart'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);const W=r.width,H=r.height,h=g.macro.history;
+ const series=[['تورم',h.map(e=>e.inf*100),'#ef5350'],['بهره',h.map(e=>e.rate*100),'#42a5f5']];
+ const all=series.flatMap(s=>s[1]),mn=Math.min(0,...all),mx=Math.max(1,...all);
+ const Y=v=>H-10-(H-26)*(v-mn)/(mx-mn);
+ x.strokeStyle='#ffffff1a';x.beginPath();x.moveTo(8,Y(0));x.lineTo(W-8,Y(0));x.stroke();
+ x.font='11px Tahoma';x.textAlign='right';
+ series.forEach(([n,v,col],k)=>{x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin='round';x.beginPath();v.forEach((y,i)=>{const px=10+(W-20)*(v.length<2?1:i/(v.length-1));i?x.lineTo(px,Y(y)):x.moveTo(px,Y(y));});x.stroke();x.fillStyle=col;x.fillText(`● ${n}`,W-10-k*60,13);});
 }
 function renderPlayers(){
- $('players').innerHTML=g.players.map(p=>{
-  const nw=E.netWorth(g,p);
-  return `<div class="pl ${p.id===g.cur&&!g.over?'cur':''} ${p.bankrupt?'dead':''}"><span class="dot" style="background:${p.color}"></span><b>${p.name}${p.ai?' 🤖':''}</b><span>${f(p.cash)}</span>
-  <small>ثروت ${f(nw)} (واقعی ${f(E.realWorth(g,p))}) · وام ${f(p.debt)} · سپرده ${f(p.deposit)} · ${E.LIFE[p.life].n}${p.lastDelta?` · دیروز <span class="${p.lastDelta>0?'up':'down'}">${f(p.lastDelta)}</span>`:''}</small></div>`;}).join('');
+ $('players').innerHTML=g.players.map(p=>`<div class="pl ${p.id===g.cur&&!g.over?'cur':''} ${p.bankrupt?'dead':''}" onclick="UI.pinfo(${p.id})" style="cursor:pointer">
+  <span class="av" style="background:${p.color}">${ini(p)}</span>
+  <div class="info"><div class="nm">${p.name}${p.ai?' 🤖':''}${p.bankrupt?' 💀':''}</div><div class="sub">ثروت ${f(E.netWorth(g,p))}${p.debt?` · وام ${f(p.debt)}`:''}</div></div>
+  <div class="cash">${f(p.cash)}</div></div>`).join('');
 }
 function renderActions(){
  const a=$('actions'),p=cp();
- if(g.over){$('turnTitle').textContent='پایان بازی';a.innerHTML=`<button class="pri" onclick="UI.results()">جدول نتایج</button>`;return;}
- $('turnTitle').innerHTML=`نوبت <span style="color:${p.color}">${p.name}</span>`;
- if(p.ai){a.innerHTML='<p class="hint">هوش مصنوعی در حال تصمیم‌گیری...</p>';return;}
- if(busy){a.innerHTML='<p class="hint">در حال حرکت...</p>';return;}
- const c=E.dailyCosts(g,p);
- const costs=`<p class="hint">هزینهٔ امشب: زندگی ${f(c.living)} · نگهداری ${f(c.maint)} · مالیات املاک ${f(c.ptax)} · بهره ${f(c.interest)} | درآمد کسب‌وکار ${f(E.bizIncome(g,p.id))}</p>`;
+ if(g.over){$('turnTitle').textContent='🏆 پایان بازی';a.innerHTML=`<button class="pri big" onclick="UI.results()">جدول نتایج</button>`;return;}
+ $('turnTitle').innerHTML=`<span class="av" style="background:${p.color};width:26px;height:26px">${ini(p)}</span> نوبت ${p.name}`;
+ if(p.ai){a.innerHTML='<p class="hint">🤖 در حال فکر کردن...</p>';return;}
+ if(busy){a.innerHTML='<p class="hint">🎲 در حال حرکت...</p>';return;}
  if(g.phase==='move'){
   const ops=E.transportOptions(g,p);
-  a.innerHTML=`<p class="hint">وسیلهٔ حرکت را بر اساس پول و موقعیتت انتخاب کن:</p><div class="row opts">${ops.map(o=>`<button ${o.ok?'':'disabled'} title="${o.ok?'':o.why}" onclick="UI.move('${o.id}')"><b>${o.n} ${o.cost?'— '+f(o.cost):''}</b><span>${o.ok?o.d:o.why}</span></button>`).join('')}</div>
-  <div class="row" style="margin-top:6px">هلیکوپتر: <select id="heliN">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('')}</select> مترو به: <select id="metroD">${E.stations().filter(i=>i!==p.pos).map(i=>`<option value="${i}">${E.BOARD[i].name}</option>`).join('')}</select></div>
-  ${toolbar(p)}${costs}`;
-  return;
+  let h=`<div class="step">مرحلهٔ ۱ از ۲ — چطور حرکت می‌کنی؟</div><div class="tgrid">${ops.map(o=>`<button class="tbtn" ${o.ok?'':'disabled'} title="${o.ok?o.d:o.why}" onclick="UI.move('${o.id}')"><span class="em">${TICON[o.id]}</span>${o.n}<small>${o.ok?(o.cost?f(o.cost):'رایگان'):'🔒'}</small></button>`).join('')}</div>`;
+  if(pickMode==='heli')h+=`<div class="step" style="margin-top:10px">چند خانه پرواز کنی؟</div><div class="pick">${Array.from({length:12},(_,i)=>`<button onclick="UI.go('heli',${i+1})" title="${E.BOARD[(p.pos+i+1)%E.N].name}">${i+1}</button>`).join('')}</div>`;
+  if(pickMode==='metro')h+=`<div class="step" style="margin-top:10px">به کدام ایستگاه؟</div><div class="pick">${E.stations().filter(i=>i!==p.pos).map(i=>`<button onclick="UI.go('metro',${i})">${E.BOARD[i].name}</button>`).join('')}</div>`;
+  h+=`<p class="hint" style="margin:8px 0 0">${ops.filter(o=>!o.ok).map(o=>`🔒 ${o.n}: ${o.why}`).join('<br>')}</p>`;
+  a.innerHTML=h;return;
  }
- if(g.phase==='taxi'&&taxiOpts){a.innerHTML=`<p>تاس‌ها: ${taxiOpts[0]} و ${taxiOpts[1]} — کدام را می‌روی؟</p><div class="row">${taxiOpts.map(s=>`<button class="pri" onclick="UI.taxi(${s})">${s} خانه → ${E.BOARD[(p.pos+s)%E.N].name}</button>`).join('')}</div>`;return;}
- let h='';
- if(g.pendingBuy===p.pos){const v=E.landValue(g,p.pos);h+=`<div class="card" style="background:var(--panel2)"><b>${E.BOARD[p.pos].name}</b> بی‌صاحب است. قیمت: ${f(v)}<div class="row" style="margin-top:6px"><button class="pri" ${p.cash>=v?'':'disabled'} onclick="UI.buy()">خرید</button><button onclick="UI.skipBuy()">صرف‌نظر</button><button onclick="UI.bank()">وام برای خرید</button></div></div>`;}
- h+=toolbar(p)+costs+`<button class="pri" style="width:100%;margin-top:6px" onclick="UI.end()">پایان نوبت</button>`;
+ if(g.phase==='taxi'&&taxiOpts){a.innerHTML=`<div class="step">تاس‌ها ${taxiOpts[0]} و ${taxiOpts[1]} آمد. کدام را می‌روی؟</div>${taxiOpts.map(s=>`<button class="big" onclick="UI.taxi(${s})"><b>${s} خانه</b> ← ${E.BOARD[(p.pos+s)%E.N].name}</button>`).join('')}`;return;}
+ let h='<div class="step">مرحلهٔ ۲ از ۲ — تصمیم‌های مالی</div>';
+ if(g.pendingBuy===p.pos){const v=E.landValue(g,p.pos),t=E.BOARD[p.pos];h+=`<div class="offer"><div class="t">🏷️ ${t.name}</div><div class="hint">بی‌صاحب است. قیمت <b style="color:#fff">${f(v)}</b></div><div style="display:flex;gap:6px;margin-top:8px"><button class="pri" style="flex:1" ${p.cash>=v?'':'disabled'} onclick="UI.buy()">خرید</button>${p.cash<v?'<button onclick="UI.bank()">وام بگیر</button>':''}<button onclick="UI.skipBuy()">نه</button></div></div>`;}
+ const ce=E.companyCheck(g,p),c=E.dailyCosts(g,p),cost=c.living+c.maint+c.ptax+c.interest;
+ h+=`<div class="agrid"><button onclick="UI.props()"><span class="em">🏘️</span>املاک</button><button onclick="UI.bank()"><span class="em">🏦</span>بانک</button><button onclick="UI.market()"><span class="em">📈</span>بورس${p.freeTrade?'*':''}</button><button ${ce?'disabled':''} title="${ce||'ثبت شرکت سهامی'}" onclick="UI.company()"><span class="em">🏛️</span>شرکت</button></div>
+ <div class="seg">${E.LIFE.map((l,i)=>`<button class="${p.life===i?'on':''}" onclick="UI.life(${i})">${['🥖','🏡','💎'][i]} ${l.n}</button>`).join('')}</div>
+ <div class="money"><span>هزینهٔ امشب <b class="down">${f(cost)}</b></span><span>درآمد روزانه <b class="up">${f(E.bizIncome(g,p.id))}</b></span></div>
+ <button class="pri big" onclick="UI.end()">پایان نوبت ✓</button>`;
  a.innerHTML=h;
-}
-function toolbar(p){
- const ce=E.companyCheck(g,p);
- return `<div class="row" style="margin-top:8px"><button onclick="UI.props()">املاک و ساخت</button><button onclick="UI.bank()">بانک</button><button onclick="UI.market()">بورس${p.freeTrade?' (بدون کارمزد)':''}</button>
- <button ${ce?'disabled':''} title="${ce||''}" onclick="UI.company()">تأسیس شرکت</button>
- <label class="row" style="gap:4px">سبک زندگی <select onchange="UI.life(this.value)">${E.LIFE.map((l,i)=>`<option value="${i}" ${p.life===i?'selected':''}>${l.n}</option>`).join('')}</select></label></div>`;
 }
 function render(){if(!g)return;renderTiles();renderCenter();renderPlayers();renderActions();if($('modal').style.display==='flex'&&modalRefresh)modalRefresh();}
 let modalRefresh=null;
-function open(html,refresh){$('mbox').innerHTML=html+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;$('modal').style.display='flex';modalRefresh=refresh||null;}
+const CLOSE=`<div style="margin-top:12px"><button onclick="UI.close()">بستن</button></div>`;
+function open(builder){const draw=()=>{$('mbox').innerHTML=builder()+CLOSE;};draw();$('modal').style.display='flex';modalRefresh=draw;}
 function close(){$('modal').style.display='none';modalRefresh=null;}
-function err(e){if(e)alert(e);render();}
+function err(e){if(e)toast('⚠️ '+e);render();}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function animate(res){
- if(!res||!res.path)return;const p=cp();const final=p.pos;busy=true;renderActions();
- const steps=res.path.length>12?[...res.path.slice(-1)]:res.path;
- p.pos=res.from;
- for(const pos of steps){p.pos=pos;renderTiles();await sleep(steps.length>1?110:200);}
+async function animate(p,from,path){
+ const final=p.pos;busy=true;renderActions();
+ const steps=path.length>12?path.slice(-1):path;p.pos=from;
+ for(const pos of steps){p.pos=pos;renderTiles();await sleep(110);}
  p.pos=final;busy=false;
 }
-async function move(mode){
- const p=cp();const arg=mode==='heli'?+$('heliN').value:mode==='metro'?+$('metroD').value:0;
- const r=E.startMove(g,p,mode,arg);if(r.err)return err(r.err);
- if(r.taxi){taxiOpts=r.taxi;render();return;}
- await animate(r);after();
+function showResult(p,r){if(r.dice)lastDice=r.dice;lastEvent=eventText(p,r.ev);if(lastEvent&&(lastEvent.bad||r.ev.k==='card'))toast(lastEvent.em+' '+lastEvent.txt);}
+async function go(mode,arg){
+ const p=cp();pickMode=null;const r=E.startMove(g,p,mode,arg);if(r.err)return err(r.err);
+ if(r.taxi){taxiOpts=r.taxi;lastDice=r.dice;render();return;}
+ await animate(p,r.from,r.path);showResult(p,r);after();
 }
-async function taxi(s){const r=E.finishTaxi(g,cp(),s);taxiOpts=null;if(r.err)return err(r.err);await animate(r);after();}
-function after(){if(cp().bankrupt&&!g.over){E.endTurn(g);}render();loop();}
+function move(mode){if(mode==='heli'||mode==='metro'){pickMode=pickMode===mode?null:mode;renderActions();return;}go(mode);}
+async function taxi(s){const p=cp(),r=E.finishTaxi(g,p,s);taxiOpts=null;if(r.err)return err(r.err);await animate(p,r.from,r.path);showResult(p,r);after();}
+function after(){if(cp().bankrupt&&!g.over)E.endTurn(g);render();loop();}
 async function loop(){
  while(g&&!g.over&&cp().ai&&!busy){
-  const p=cp(),before=p.pos;render();await sleep(+$('speed').value);
+  const p=cp();render();await sleep(+$('speed').value);
   const res=E.aiTurn(g,p);const last=res.find(r=>r&&r.path);
-  if(last&&!p.bankrupt){const fin=p.pos;await animate({from:before,path:last.path});p.pos=fin;}
+  if(last&&!p.bankrupt){await animate(p,last.from,last.path);showResult(p,last);}
   render();await sleep(+$('speed').value);
-  E.endTurn(g);
+  E.endTurn(g);lastEvent=null;
  }
  render();if(g&&g.over)results();
 }
-function end(){if(g.phase!=='act'||busy)return;E.endTurn(g);render();loop();}
+function end(){if(g.phase!=='act'||busy)return;lastEvent=null;lastDice=null;E.endTurn(g);render();loop();}
 
 function tileInfo(i){
- const t=g.tiles[i],o=t.owner!==null?g.players[t.owner]:null,p=cp();
- const show=()=>{
-  let h=`<h3>${t.name}${t.type==='land'?` <span class="badge" style="background:${E.GROUPS[t.g].c}">${E.GROUPS[t.g].n}</span>`:''}</h3>`;
+ open(()=>{
+  const t=g.tiles[i],o=t.owner!==null?g.players[t.owner]:null,p=cp();
   const prop=['land','station','utility'].includes(t.type);
+  let h=`<h3>${t.type==='land'?`<span style="width:14px;height:14px;border-radius:4px;background:${E.GROUPS[t.g].c};display:inline-block"></span>`:ICON[t.type]} ${t.name}${t.type==='land'?` <small class="hint">— ${E.GROUPS[t.g].n}</small>`:''}</h3>`;
   if(prop){
-   h+=`<table><tr><td>مالک</td><td>${o?o.name:'بانک (قابل خرید)'}</td></tr><tr><td>ارزش زمین</td><td>${f(E.landValue(g,i))}</td></tr>`;
-   if(o)h+=`<tr><td>اجارهٔ فعلی</td><td>${f(E.rent(g,i,g.lastDice))}</td></tr>`;
-   if(t.type==='land')h+=`<tr><td>هزینهٔ هر طبقه</td><td>${f(E.levelCost(g,i))}</td></tr><tr><td>ساختمان</td><td>${t.level?E.BTYPES[t.btype].n+' سطح '+t.level:'—'}</td></tr>`;
-   h+=`<tr><td>درآمد روزانه</td><td>${f(E.dailyBiz(g,i))}</td></tr></table>`;
-   if(t.type==='station')h+='<p class="hint">مالک ایستگاه، اتوبوس را رایگان سوار می‌شود. اجاره با تعداد ایستگاه‌ها دو برابر می‌شود.</p>';
-   if(t.type==='utility')h+='<p class="hint">قیمت تنظیمی: درآمد روزانه فقط با نصف تورم رشد می‌کند. اجاره = مجموع تاس × ۴ (یا ×۱۰ با هر دو).</p>';
+   const rows=[['مالک',o?o.name:'بانک (قابل خرید)'],['ارزش زمین',f(E.landValue(g,i))]];
+   if(o)rows.push(['اجاره',f(E.rent(g,i,7))]);
+   if(t.type==='land')rows.push(['ساختمان',t.level?E.BTYPES[t.btype].ic+' '+E.BTYPES[t.btype].n+' — طبقهٔ '+t.level:'ندارد'],['هزینهٔ هر طبقه',f(E.levelCost(g,i))]);
+   if(E.dailyBiz(g,i))rows.push(['درآمد روزانه',f(E.dailyBiz(g,i))]);
+   h+=`<table>${rows.map(r=>`<tr><td class="hint">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+   if(t.type==='station')h+='<p class="hint">مالک ایستگاه، اتوبوس را رایگان سوار می‌شود. اجاره با هر ایستگاه دو برابر می‌شود.</p>';
+   if(t.type==='utility')h+='<p class="hint">درآمد تنظیمی: فقط نصف تورم را جبران می‌کند.</p>';
    if(o&&o.id===p.id&&!p.ai&&!g.over){
-    if(t.type==='land'){
+    if(t.type==='land'&&t.level<3){
      const opts=t.level?[t.btype]:Object.keys(E.BTYPES);
-     h+=`<div class="row" style="margin-top:8px">${opts.map(b=>{const e=E.buildCheck(g,p,i,b);return `<button ${e?'disabled':''} title="${e||E.BTYPES[b].d}" onclick="UI.build(${i},'${b}')">${E.BTYPES[b].ic} ساخت ${E.BTYPES[b].n} (${f(E.levelCost(g,i))})</button>`;}).join('')}</div>`;
-     if(!t.level)h+=`<p class="hint">${Object.values(E.BTYPES).map(b=>`${b.ic} <b>${b.n}</b>: ${b.d}`).join('<br>')}</p>`;
-     else if(t.level<3&&!E.ownsGroup(g,p.id,t.g))h+='<p class="hint">طبقهٔ بعدی نیاز به مالکیت کل محله دارد.</p>';
+     h+=`<p class="step" style="margin-top:12px">${t.level?'طبقهٔ بعدی:':'چه بسازی؟'}</p>`+opts.map(b=>{const e=E.buildCheck(g,p,i,b),B=E.BTYPES[b];return `<button class="big" style="text-align:right;margin-top:6px" ${e?'disabled':''} onclick="UI.build(${i},'${b}')"><b>${B.ic} ${B.n}</b> — ${f(E.levelCost(g,i))}<br><small class="hint">${e||B.d}</small></button>`;}).join('');
     }
-    h+=`<div class="row" style="margin-top:6px">${t.level?`<button onclick="UI.sellB(${i})">فروش یک طبقه (۵۰٪)</button>`:''}<button class="bad" ${t.level?'disabled':''} onclick="UI.sellL(${i})">فروش زمین به بانک (۷۰٪)</button></div>`;
+    h+=`<div style="display:flex;gap:6px;margin-top:10px">${t.level?`<button onclick="UI.sellB(${i})">فروش یک طبقه (۵۰٪)</button>`:''}<button class="bad" ${t.level?'disabled':''} onclick="UI.sellL(${i})">فروش زمین (۷۰٪)</button></div>`;
    }
   }else{
-   const D={start:'عبور: حقوق پایه (با شاخص دستمزد که فقط ۷۰٪ تورم را جبران می‌کند).',news:'کارت خبر اقتصادی: رویداد کلان یا شخصی.',tax:i===4?'مالیات بر درآمد: ۸٪ ثروت خالص، حداکثر ۲۰۰×CPI.':'مالیات کالای لوکس: بسته به سبک زندگی.',bank:'۳ روز تخفیف بهرهٔ وام.',exchange:'معاملهٔ سهام در همین نوبت بدون کارمزد.',audit:'۵۰٪ احتمال جریمهٔ ۳٪ ثروت (لوکس‌ها ۱٫۵ برابر).'};
+   const D={start:'با هر عبور حقوق می‌گیری. حقوق فقط ۷۰٪ تورم را جبران می‌کند.',news:'یک کارت خبر اقتصادی کشیده می‌شود.',tax:i===4?'۸٪ ثروت خالص (سقف ۲۰۰×شاخص قیمت).':'بسته به سبک زندگی‌ات.',bank:'۳ روز تخفیف بهرهٔ وام.',exchange:'معامله در همین نوبت بدون کارمزد.',audit:'۵۰٪ احتمال جریمهٔ ۳٪ ثروت.'};
    h+=`<p>${D[t.type]||''}</p>`;
   }
   return h;
- };
- open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+ });
 }
+function pinfo(id){open(()=>{const p=g.players[id],c=E.dailyCosts(g,p);return `<h3><span class="av" style="background:${p.color}">${ini(p)}</span> ${p.name}</h3><table>
+ ${[['پول نقد',f(p.cash)],['سپرده',f(p.deposit)],['وام',f(p.debt)],['ارزش املاک',f(E.propertyValue(g,p.id))],['ارزش سهام',f(E.stockValue(g,p))],['ثروت خالص',f(E.netWorth(g,p))],['ثروت واقعی (بدون تورم)',f(E.realWorth(g,p))],['سبک زندگی',E.LIFE[p.life].n],['هزینهٔ هر شب',f(c.living+c.maint+c.ptax+c.interest)],['درآمد روزانه',f(E.bizIncome(g,p.id))]].map(r=>`<tr><td class="hint">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;});}
 function props(){
- const p=cp();
- const show=()=>{const ids=E.owned(g,p.id);
-  return `<h3>املاک ${p.name}</h3>${ids.length?`<table><tr><th>ملک</th><th>ساختمان</th><th>ارزش</th><th>اجاره</th><th>درآمد روزانه</th><th></th></tr>${ids.map(i=>{const t=g.tiles[i];return `<tr><td>${t.name}</td><td>${t.level?E.BTYPES[t.btype].ic+t.level:'—'}</td><td>${f(E.landValue(g,i)+t.level*E.levelCost(g,i))}</td><td>${f(E.rent(g,i,7))}</td><td>${f(E.dailyBiz(g,i))}</td><td><button onclick="UI.tileInfo(${i})">مدیریت</button></td></tr>`;}).join('')}</table>`:'<p class="hint">هنوز ملکی نداری.</p>'}
-  <p class="hint">طبقهٔ اول روی هر زمین ممکن است؛ طبقه‌های دوم و سوم فقط با مالکیت کل محله. نگهداری روزانه ۰٫۸٪ ارزش ساختمان و مالیات املاک ۰٫۱۵٪ ارزش کل است.</p>`;};
- open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+ open(()=>{const p=cp(),ids=E.owned(g,p.id);
+  return `<h3>🏘️ املاک من</h3>${ids.length?`<table><tr><th>ملک</th><th>ساختمان</th><th>اجاره</th><th>درآمد/روز</th><th></th></tr>${ids.map(i=>{const t=g.tiles[i];return `<tr><td>${t.name}</td><td>${t.level?E.BTYPES[t.btype].ic.repeat(t.level):'—'}</td><td>${f(E.rent(g,i,7))}</td><td>${f(E.dailyBiz(g,i))}</td><td><button onclick="UI.tileInfo(${i})">ساخت</button></td></tr>`;}).join('')}</table>`:'<p class="hint">هنوز ملکی نداری. روی زمین بی‌صاحب بایست تا بتوانی بخری.</p>'}
+  <p class="hint">طبقهٔ اول روی هر زمینت ممکن است؛ طبقهٔ ۲ و ۳ فقط وقتی کل محلهٔ هم‌رنگ مال تو باشد.</p>`;});
 }
 function bank(){
- const p=cp();
- const show=()=>{const lim=E.creditLimit(g,p),lr=E.loanRate(g,p),real=lr-g.macro.inf;
+ open(()=>{const p=cp(),lim=E.creditLimit(g,p),lr=E.loanRate(g,p),real=lr-g.macro.inf;
   return `<h3>🏦 بانک</h3><table>
-  <tr><td>پول نقد</td><td>${f(p.cash)}</td></tr><tr><td>وام</td><td>${f(p.debt)}</td></tr><tr><td>سپرده</td><td>${f(p.deposit)}</td></tr>
-  <tr><td>سقف اعتبار باقی‌مانده</td><td>${f(lim)}</td></tr><tr><td>بهرهٔ روزانهٔ وام شما</td><td>${pct(lr)}${p.discountDays?' (با تخفیف)':''}</td></tr>
-  <tr><td>سود روزانهٔ سپرده</td><td>${pct(g.macro.rate*0.7)}</td></tr><tr><td>اهرم مالی</td><td>${(E.leverage(g,p)*100).toFixed(0)}٪</td></tr>
-  <tr><td>بهرهٔ واقعی وام (بهره − تورم)</td><td class="${real<0?'up':'down'}">${pct(real)}</td></tr></table>
-  <p class="hint">${real<0?'بهرهٔ واقعی منفی است: تورم بدهی را می‌خورد و وام گرفتن برای خرید دارایی جذاب است.':'بهرهٔ واقعی مثبت است: بدهی گران است؛ بازپرداخت یا سپرده‌گذاری را در نظر بگیر.'} اهرم بالای ۵۰٪ جریمهٔ بهره دارد.</p>
-  <div class="row"><input id="amt" type="number" min="0" value="${Math.min(500,lim)}" style="width:120px">
-  <button onclick="UI.bankOp('borrow')">وام</button><button onclick="UI.bankOp('repay')">بازپرداخت</button><button onclick="UI.bankOp('dep')">سپرده</button><button onclick="UI.bankOp('wd')">برداشت</button></div>`;};
- open(show(),()=>{const v=$('amt')?$('amt').value:null;$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;if(v!==null)$('amt').value=v;});
+  <tr><td class="hint">پول نقد</td><td>${f(p.cash)}</td><td class="hint">وام</td><td>${f(p.debt)}</td></tr>
+  <tr><td class="hint">سپرده</td><td>${f(p.deposit)}</td><td class="hint">می‌توانی وام بگیری</td><td>${f(lim)}</td></tr>
+  <tr><td class="hint">بهرهٔ روزانهٔ وام</td><td>${pct(lr)}</td><td class="hint">سود روزانهٔ سپرده</td><td>${pct(g.macro.rate*0.7)}</td></tr></table>
+  <p style="padding:10px;border-radius:10px;background:${real<0?'#1f3a24':'#3a1f22'}">${real<0?'✅ تورم از بهره بیشتر است: وام گرفتن برای خرید ملک به‌صرفه است.':'⚠️ بهره از تورم بیشتر است: بدهی گران است؛ بهتر است وام را پس بدهی.'}</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><input id="amt" type="number" min="0" value="${Math.max(0,Math.min(500,lim))}" style="width:110px">
+  <button onclick="UI.bankOp('borrow')">وام</button><button onclick="UI.bankOp('repay')">بازپرداخت</button><button onclick="UI.bankOp('dep')">سپرده</button><button onclick="UI.bankOp('wd')">برداشت</button></div>`;});
 }
 function bankOp(op){const p=cp(),v=+$('amt').value;const fn={borrow:E.borrow,repay:E.repay,dep:E.depositMoney,wd:E.withdraw}[op];err(fn(g,p,v));}
 function market(){
- const p=cp();
- const show=()=>`<h3>📈 بورس ${p.freeTrade?'(بدون کارمزد)':'(کارمزد ۱٪)'}</h3><table><tr><th>شرکت</th><th>قیمت</th><th>تغییر</th><th>دارایی شما</th><th></th></tr>${g.stocks.filter(s=>!s.delisted).map(s=>{const ch=s.prev?s.price/s.prev-1:0;const own=p.stocks[s.id]||0;
-  return `<tr><td>${s.name}${s.owner!==null?`<br><small class="hint">عرضه: ${s.treasury} سهم</small>`:''}</td><td>${s.price.toLocaleString('fa-IR')}</td><td class="${ch>=0?'up':'down'}">${(ch*100).toFixed(1)}٪</td><td>${own}</td>
-  <td><div class="row">${[1,10].map(n=>`<button onclick="UI.trade('${s.id}',${n})">+${n}</button><button onclick="UI.trade('${s.id}',${-n})">−${n}</button>`).join('')}</div></td></tr>`;}).join('')}</table>
-  <p class="hint">نفت: پوشش تورم. فناوری: پرنوسان و حساس به نرخ بهره. ساختمان: هم‌جهت با مسکن. غذایی: دفاعی در رکود. سود نقدی روزانه با ۱۰٪ مالیات پرداخت می‌شود. سهام شرکت بازیکنان بر اساس دارایی و درآمد آن‌ها قیمت می‌خورد و با ورشکستگی مؤسس صفر می‌شود.</p>`;
- open(show(),()=>{$('mbox').innerHTML=show()+`<div class="row" style="margin-top:10px"><button onclick="UI.close()">بستن</button></div>`;});
+ open(()=>{const p=cp();return `<h3>📈 بورس <small class="hint">${p.freeTrade?'بدون کارمزد':'کارمزد ۱٪'}</small></h3><table><tr><th>سهم</th><th>قیمت</th><th>دیروز</th><th>داری</th><th></th></tr>${g.stocks.filter(s=>!s.delisted).map(s=>{const ch=s.prev?s.price/s.prev-1:0;const own=p.stocks[s.id]||0;
+  return `<tr><td>${s.name}${s.owner!==null?`<br><small class="hint">قابل خرید: ${s.treasury}</small>`:''}</td><td>${s.price.toLocaleString('fa-IR')}</td><td class="${ch>=0?'up':'down'}">${(ch*100).toFixed(1)}٪</td><td>${own}</td>
+  <td style="white-space:nowrap"><button onclick="UI.trade('${s.id}',10)">خرید ۱۰</button> <button ${own?'':'disabled'} onclick="UI.trade('${s.id}',${-Math.min(10,own||10)})">فروش</button></td></tr>`;}).join('')}</table>
+  <p class="hint">🛢 نفت در تورم خوب است · 💻 فناوری پرنوسان · 🏗 ساختمان با مسکن · 🍞 غذایی در رکود امن است.</p>`;});
 }
 function trade(id,n){const p=cp();err(n>0?E.buyStock(g,p,id,n):E.sellStock(g,p,id,-n));}
 function company(){const e=E.foundCompany(g,cp());err(e);if(!e)market();}
+function logs(){if(g)open(()=>`<h3>📜 تاریخچه</h3><div class="loglist">${g.log.slice(0,150).map(l=>`<div class="${l.cls}">روز ${f(l.day)} — ${l.msg}</div>`).join('')}</div>`);}
 function results(){
  if(!g.ranking)return;
- open(`<h2>🏆 نتایج</h2><table><tr><th>رتبه</th><th>بازیکن</th><th>ثروت اسمی</th><th>ثروت واقعی (به قیمت روز اول)</th></tr>${g.ranking.map((r,k)=>`<tr><td>${k+1}</td><td>${r.name}${r.bankrupt?' 💀':''}</td><td>${f(r.nw)}</td><td>${f(r.real)}</td></tr>`).join('')}</table>
- <p class="hint">شاخص قیمت از ۱ به ${g.macro.cpi.toFixed(2)} رسید؛ یعنی هر سکهٔ روز اول اکنون ${(1/g.macro.cpi).toFixed(2)} ارزش دارد.</p><button class="pri" onclick="UI.newGame()">بازی تازه</button>`);
+ open(()=>`<h2>🏆 نتایج</h2><table><tr><th></th><th>بازیکن</th><th>ثروت</th><th>ثروت واقعی</th></tr>${g.ranking.map((r,k)=>`<tr><td>${['🥇','🥈','🥉','4'][k]}</td><td>${r.name}${r.bankrupt?' 💀':''}</td><td>${f(r.nw)}</td><td>${f(r.real)}</td></tr>`).join('')}</table>
+ <p class="hint">قیمت‌ها ${g.macro.cpi.toFixed(2)} برابر شد؛ «ثروت واقعی» یعنی به پول روز اول.</p><button class="pri big" onclick="UI.newGame()">بازی تازه</button>`);
 }
-function help(){open(`<h3>راهنما</h3><div class="hint" style="color:var(--ink)">
-<p><b>هدف:</b> بیشترین ثروت خالص در پایان روزها، یا آخرین بازیکن غیرورشکسته.</p>
-<p><b>حرکت بر اساس پول و موقعیت:</b> پیاده (۱ تاس، رایگان)؛ اتوبوس (۲ تاس، برای مالک ایستگاه رایگان)؛ تاکسی (ثروت ≥۶۰۰×CPI؛ یکی از تاس‌ها یا جمع)؛ هلیکوپتر (ثروت ≥۲۵۰۰×CPI؛ دقیقاً ۱ تا ۱۲)؛ مترو (اگر روی ایستگاهی، به هر ایستگاه).</p>
-<p><b>خلق موقعیت:</b> روی زمین خود کاربری مسکونی/تجاری/صنعتی بساز، محله را کامل کن، شرکت سهامی ثبت کن و با فروش سهام سرمایه جذب کن، وام بگیر و اهرم بساز.</p>
-<p><b>هزینهٔ روزانه</b> (پایان هر دور): هزینهٔ زندگی طبق سبک زندگی، نگهداری ساختمان، مالیات املاک، مالیات تصاعدی بر درآمد روز، بهرهٔ وام.</p>
-<p><b>اقتصاد کلان:</b> تورم از رشد نقدینگی، شکاف تقاضا و شوک‌ها می‌آید؛ بانک مرکزی با قاعدهٔ تیلور نرخ بهره را تنظیم می‌کند؛ نرخ بهرهٔ بالا مسکن را سرد و احتمال رکود را زیاد می‌کند. چرخه: رونق ← ثبات ← رکود ← بحران. حقوق‌ها فقط ۷۰٪ تورم را جبران می‌کنند.</p>
-<p><b>ورشکستگی:</b> اگر پول نقد کم بیاوری، به ترتیب سپرده، سهام، وام اضطراری، ساختمان (۵۰٪) و زمین (۶۰٪) نقد می‌شود؛ اگر باز کم بود، ورشکسته می‌شوی و املاکت به بانک برمی‌گردد.</p>
-<p>روی هر خانه کلیک کن تا جزئیات و گزینه‌های ساخت را ببینی.</p></div>`);}
+function help(){open(()=>`<h3>❔ راهنما</h3><div style="line-height:2">
+<p>🎯 <b>هدف:</b> بیشترین ثروت در پایان روزها.</p>
+<p>🎲 <b>هر نوبت دو مرحله دارد:</b> ۱) وسیلهٔ حرکت را انتخاب کن ۲) خرید، ساخت، وام، بورس و بعد «پایان نوبت».</p>
+<p>🚶🚌🚕🚁🚇 <b>حرکت:</b> هرچه پولدارتر باشی، کنترل بیشتری داری؛ تاکسی و هلیکوپتر به ثروت نیاز دارند و مترو فقط از روی ایستگاه.</p>
+<p>🏠🏪🏭 <b>ساخت:</b> مسکونی اجارهٔ سنگین می‌گیرد، تجاری و صنعتی هر روز درآمد دارند.</p>
+<p>🌙 <b>هر شب:</b> هزینهٔ زندگی، نگهداری، مالیات و بهره کم می‌شود.</p>
+<p>📊 <b>اقتصاد:</b> قیمت‌ها با تورم بالا می‌روند، بانک مرکزی بهره را تغییر می‌دهد و اقتصاد بین رونق و بحران جابه‌جا می‌شود.</p>
+<p>💀 <b>ورشکستگی:</b> اگر پول کم بیاوری، دارایی‌هایت خودکار فروخته می‌شوند؛ اگر کافی نبود، حذف می‌شوی.</p>
+<p class="hint">روی هر خانه یا بازیکن کلیک کن تا جزئیاتش را ببینی.</p></div>`);}
 function life(v){cp().life=+v;render();}
-return {start,newGame:()=>{close();setup();},help,move,taxi,end,buy:()=>err(E.buy(g,cp())),skipBuy:()=>{g.pendingBuy=null;render();},
- props,bank,bankOp,market,trade,company,results,life,tileInfo,close,
- redraw:()=>render(),build:(i,b)=>err(E.build(g,cp(),i,b)),sellB:i=>err(E.sellBuilding(g,cp(),i)),sellL:i=>err(E.sellLand(g,cp(),i)),setup};
+return {start,newGame:()=>{close();setup();},help,logs,move,go,taxi,end,buy:()=>err(E.buy(g,cp())),skipBuy:()=>{g.pendingBuy=null;render();},
+ props,bank,bankOp,market,trade,company,results,life,tileInfo,pinfo,close,redraw:()=>render(),
+ build:(i,b)=>err(E.build(g,cp(),i,b)),sellB:i=>err(E.sellBuilding(g,cp(),i)),sellL:i=>err(E.sellLand(g,cp(),i)),setup};
 })();
 if(typeof document!=='undefined'&&document.getElementById('app'))UI.setup();
 if(typeof addEventListener!=='undefined')addEventListener('resize',()=>UI.redraw());
